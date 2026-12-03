@@ -1,0 +1,31 @@
+services:
+  api:
+    build: .
+    environment:
+      ECH_DB: /app/var/calls.sqlite3
+      ECH_ALLOW_REMOTE: ${ECH_ALLOW_REMOTE:-0}
+      ECH_API_URL: ${ECH_API_URL:-}
+      ECH_API_KEY: ${ECH_API_KEY:-}
+      ECH_MODEL: ${ECH_MODEL:-}
+      ECH_INPUT_USD_PER_M: ${ECH_INPUT_USD_PER_M:-}
+      ECH_OUTPUT_USD_PER_M: ${ECH_OUTPUT_USD_PER_M:-}
+    volumes:
+      - calls:/app/var
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+  web:
+    build: .
+    command: ["python", "-m", "streamlit", "run", "dashboard.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true", "--browser.gatherUsageStats=false"]
+    environment:
+      ECH_BACKEND: http://api:8000
+      ECH_ALLOW_REMOTE: ${ECH_ALLOW_REMOTE:-0}
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  calls:

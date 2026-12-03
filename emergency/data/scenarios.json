@@ -1,0 +1,625 @@
+[
+  {
+    "id": "kiosco",
+    "title": "Dos ubicaciones en una llamada",
+    "witness": {
+      "opening": "Vi un choque. Estoy en el kiosco de Los Tilos y Las Acacias.",
+      "facts": [
+        {
+          "topics": [
+            "donde",
+            "ocurrio",
+            "incidente"
+          ],
+          "answer": "El choque ocurrió frente a Los Tilos 142."
+        },
+        {
+          "topics": [
+            "cuantos",
+            "vehiculos",
+            "ves"
+          ],
+          "answer": "Veo dos autos."
+        },
+        {
+          "topics": [
+            "personas",
+            "afectadas"
+          ],
+          "answer": "Desde acá no puedo saberlo."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "reply": "Vi un choque. Estoy en el kiosco de Los Tilos y Las Acacias.",
+        "expected": {
+          "incident": "choque",
+          "caller_place": "el kiosco de Los Tilos y Las Acacias"
+        }
+      },
+      {
+        "question": "¿Dónde ocurrió el incidente?",
+        "reply": "El choque ocurrió frente a Los Tilos 142.",
+        "expected": {
+          "incident_place": "frente a Los Tilos 142"
+        }
+      },
+      {
+        "question": "¿Cuántos vehículos ves?",
+        "reply": "Veo dos autos.",
+        "expected": {
+          "vehicles": "dos autos"
+        }
+      },
+      {
+        "question": "¿Hay personas afectadas?",
+        "reply": "Desde acá no puedo saberlo.",
+        "expected": {}
+      }
+    ]
+  },
+  {
+    "id": "altura",
+    "title": "Corrección de una altura",
+    "witness": {
+      "opening": "Hay humo. Estoy en el paseo de Los Cedros.",
+      "facts": [
+        {
+          "topics": [
+            "donde",
+            "ocurre"
+          ],
+          "answer": "El humo sale de Los Cedros 31."
+        },
+        {
+          "topics": [
+            "podes",
+            "confirmar",
+            "altura"
+          ],
+          "answer": "Me corrijo, el humo sale de Los Cedros 13."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "reply": "Hay humo. Estoy en el paseo de Los Cedros.",
+        "expected": {
+          "incident": "humo",
+          "caller_place": "el paseo de Los Cedros"
+        }
+      },
+      {
+        "question": "¿Dónde ocurre?",
+        "reply": "El humo sale de Los Cedros 31.",
+        "expected": {
+          "incident_place": "Los Cedros 31"
+        }
+      },
+      {
+        "question": "¿Podés confirmar la altura?",
+        "reply": "Me corrijo, el humo sale de Los Cedros 13.",
+        "expected": {
+          "incident_place": "Los Cedros 13"
+        }
+      }
+    ]
+  },
+  {
+    "id": "referencia",
+    "title": "Referencia cercana",
+    "witness": {
+      "opening": "Veo agua en la calle. Estoy en la biblioteca.",
+      "facts": [
+        {
+          "topics": [
+            "donde",
+            "esta",
+            "agua"
+          ],
+          "answer": "El agua está en Pasaje Olmo 8."
+        },
+        {
+          "topics": [
+            "afectados"
+          ],
+          "answer": "No sé si hay personas afectadas."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "reply": "Veo agua en la calle. Estoy en la biblioteca.",
+        "expected": {
+          "incident": "agua en la calle",
+          "caller_place": "la biblioteca"
+        }
+      },
+      {
+        "question": "¿Dónde está el agua?",
+        "reply": "El agua está en Pasaje Olmo 8.",
+        "expected": {
+          "incident_place": "Pasaje Olmo 8"
+        }
+      },
+      {
+        "question": "¿Hay afectados?",
+        "reply": "No sé si hay personas afectadas.",
+        "expected": {}
+      }
+    ]
+  },
+  {
+    "id": "numero",
+    "title": "Cantidad corregida",
+    "witness": {
+      "opening": "Hubo un choque. Estoy en la plaza del Molino.",
+      "facts": [
+        {
+          "topics": [
+            "cuantos",
+            "vehiculos"
+          ],
+          "answer": "Veo dos autos."
+        },
+        {
+          "topics": [
+            "podes",
+            "confirmar",
+            "cuantos",
+            "son"
+          ],
+          "answer": "Me corrijo, veo tres autos."
+        },
+        {
+          "topics": [
+            "donde",
+            "fue"
+          ],
+          "answer": "El choque ocurrió en Ronda Sur 20."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "reply": "Hubo un choque. Estoy en la plaza del Molino.",
+        "expected": {
+          "incident": "choque",
+          "caller_place": "la plaza del Molino"
+        }
+      },
+      {
+        "question": "¿Cuántos vehículos hay?",
+        "reply": "Veo dos autos.",
+        "expected": {
+          "vehicles": "dos autos"
+        }
+      },
+      {
+        "question": "¿Podés confirmar cuántos son?",
+        "reply": "Me corrijo, veo tres autos.",
+        "expected": {
+          "vehicles": "tres autos"
+        }
+      },
+      {
+        "question": "¿Dónde fue?",
+        "reply": "El choque ocurrió en Ronda Sur 20.",
+        "expected": {
+          "incident_place": "en Ronda Sur 20"
+        }
+      }
+    ]
+  },
+  {
+    "id": "desconocido",
+    "title": "Testigo sin visibilidad",
+    "witness": {
+      "opening": "Hay un apagón. Estoy en la estación del Valle.",
+      "facts": [
+        {
+          "topics": [
+            "personas",
+            "afectadas"
+          ],
+          "answer": "No alcanzo a ver si hay alguien afectado."
+        },
+        {
+          "topics": [
+            "zona",
+            "ocurre"
+          ],
+          "answer": "El apagón ocurre en el paseo del Valle."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "reply": "Hay un apagón. Estoy en la estación del Valle.",
+        "expected": {
+          "incident": "apagón",
+          "caller_place": "la estación del Valle"
+        }
+      },
+      {
+        "question": "¿Hay personas afectadas?",
+        "reply": "No alcanzo a ver si hay alguien afectado.",
+        "expected": {}
+      },
+      {
+        "question": "¿En qué zona ocurre?",
+        "reply": "El apagón ocurre en el paseo del Valle.",
+        "expected": {
+          "incident_place": "en el paseo del Valle"
+        }
+      }
+    ]
+  },
+  {
+    "id": "mudanza",
+    "title": "El testigo cambia de lugar",
+    "witness": {
+      "opening": "Vi un choque. Estoy en el puente Verde.",
+      "facts": [
+        {
+          "topics": [
+            "donde",
+            "ocurrio"
+          ],
+          "answer": "El choque ocurrió en Calle del Viento 5."
+        },
+        {
+          "topics": [
+            "donde",
+            "estas",
+            "ahora"
+          ],
+          "answer": "Ahora estoy en la parada del Molino."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "reply": "Vi un choque. Estoy en el puente Verde.",
+        "expected": {
+          "incident": "choque",
+          "caller_place": "el puente Verde"
+        }
+      },
+      {
+        "question": "¿Dónde ocurrió?",
+        "reply": "El choque ocurrió en Calle del Viento 5.",
+        "expected": {
+          "incident_place": "en Calle del Viento 5"
+        }
+      },
+      {
+        "question": "¿Dónde estás ahora?",
+        "reply": "Ahora estoy en la parada del Molino.",
+        "expected": {
+          "caller_place": "la parada del Molino"
+        }
+      }
+    ]
+  },
+  {
+    "id": "negacion",
+    "title": "Ubicación descartada",
+    "witness": {
+      "opening": "Hay humo. Estoy en la feria del Río.",
+      "facts": [
+        {
+          "topics": [
+            "sale",
+            "feria"
+          ],
+          "answer": "El humo no sale de la feria."
+        },
+        {
+          "topics": [
+            "donde",
+            "sale",
+            "entonces"
+          ],
+          "answer": "El humo sale de Galería Norte 18."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "reply": "Hay humo. Estoy en la feria del Río.",
+        "expected": {
+          "incident": "humo",
+          "caller_place": "la feria del Río"
+        }
+      },
+      {
+        "question": "¿Sale de la feria?",
+        "reply": "El humo no sale de la feria.",
+        "expected": {}
+      },
+      {
+        "question": "¿De dónde sale entonces?",
+        "reply": "El humo sale de Galería Norte 18.",
+        "expected": {
+          "incident_place": "Galería Norte 18"
+        }
+      }
+    ]
+  },
+  {
+    "id": "personas",
+    "title": "Aclaración sobre personas",
+    "witness": {
+      "opening": "Hubo un choque. Estoy en el mirador.",
+      "facts": [
+        {
+          "topics": [
+            "personas",
+            "afectadas"
+          ],
+          "answer": "No sé si hay heridos."
+        },
+        {
+          "topics": [
+            "podes",
+            "ver",
+            "ahora"
+          ],
+          "answer": "Veo una persona afectada."
+        },
+        {
+          "topics": [
+            "donde",
+            "ocurrio"
+          ],
+          "answer": "El choque ocurrió en Sendero Norte 11."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "reply": "Hubo un choque. Estoy en el mirador.",
+        "expected": {
+          "incident": "choque",
+          "caller_place": "el mirador"
+        }
+      },
+      {
+        "question": "¿Hay personas afectadas?",
+        "reply": "No sé si hay heridos.",
+        "expected": {}
+      },
+      {
+        "question": "¿Qué podés ver ahora?",
+        "reply": "Veo una persona afectada.",
+        "expected": {
+          "people_affected": "una persona afectada"
+        }
+      },
+      {
+        "question": "¿Dónde ocurrió?",
+        "reply": "El choque ocurrió en Sendero Norte 11.",
+        "expected": {
+          "incident_place": "en Sendero Norte 11"
+        }
+      }
+    ]
+  },
+  {
+    "id": "vehiculos",
+    "title": "Vehículos parciales",
+    "witness": {
+      "opening": "Vi un choque. Estoy en la rotonda del Alba.",
+      "facts": [
+        {
+          "topics": [
+            "cuantos",
+            "vehiculos",
+            "participaron"
+          ],
+          "answer": "No puedo distinguirlos."
+        },
+        {
+          "topics": [
+            "ves",
+            "ahora"
+          ],
+          "answer": "Veo un camión y una moto."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "reply": "Vi un choque. Estoy en la rotonda del Alba.",
+        "expected": {
+          "incident": "choque",
+          "caller_place": "la rotonda del Alba"
+        }
+      },
+      {
+        "question": "¿Cuántos vehículos participaron?",
+        "reply": "No puedo distinguirlos.",
+        "expected": {}
+      },
+      {
+        "question": "¿Qué ves ahora?",
+        "reply": "Veo un camión y una moto.",
+        "expected": {
+          "vehicles": "un camión y una moto"
+        }
+      }
+    ]
+  },
+  {
+    "id": "solo",
+    "title": "Dato mencionado por el operador",
+    "witness": {
+      "opening": "Hay un apagón. Estoy en la plazoleta Azul.",
+      "facts": [
+        {
+          "topics": [
+            "ocurrio",
+            "calle",
+            "inventada",
+            "101"
+          ],
+          "answer": "No lo puedo confirmar."
+        },
+        {
+          "topics": [
+            "donde",
+            "ocurre",
+            "apagon"
+          ],
+          "answer": "El apagón ocurre en la calle de la Escuela."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "reply": "Hay un apagón. Estoy en la plazoleta Azul.",
+        "expected": {
+          "incident": "apagón",
+          "caller_place": "la plazoleta Azul"
+        }
+      },
+      {
+        "question": "¿Ocurrió en Calle Inventada 101?",
+        "reply": "No lo puedo confirmar.",
+        "expected": {}
+      },
+      {
+        "question": "¿Dónde ocurre el apagón?",
+        "reply": "El apagón ocurre en la calle de la Escuela.",
+        "expected": {
+          "incident_place": "en la calle de la Escuela"
+        }
+      }
+    ]
+  },
+  {
+    "id": "dos-esquinas",
+    "title": "Ubicaciones en una misma frase",
+    "witness": {
+      "opening": "Llamo desde la plaza del Sauce. El choque fue en la otra esquina, en Robles y Arenas.",
+      "facts": [
+        {
+          "topics": [
+            "donde",
+            "testigo",
+            "estas",
+            "llamas"
+          ],
+          "answer": "Yo sigo en la plaza del Sauce."
+        },
+        {
+          "topics": [
+            "vehiculos",
+            "cuantos"
+          ],
+          "answer": "Veo dos autos."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "reply": "Llamo desde la plaza del Sauce. El choque fue en la otra esquina, en Robles y Arenas.",
+        "expected": {
+          "incident": "choque",
+          "caller_place": "la plaza del Sauce",
+          "incident_place": "Robles y Arenas"
+        }
+      },
+      {
+        "question": "¿Dónde estás vos?",
+        "reply": "Yo sigo en la plaza del Sauce.",
+        "expected": {}
+      },
+      {
+        "question": "¿Cuántos vehículos ves?",
+        "reply": "Veo dos autos.",
+        "expected": {
+          "vehicles": "dos autos"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cita-ajena",
+    "title": "Negación de lo dicho por otra persona",
+    "witness": {
+      "opening": "Escuché a otro decir «hubo un choque», pero no sé qué ocurrió.",
+      "facts": [
+        {
+          "topics": [
+            "donde",
+            "estas"
+          ],
+          "answer": "Estoy en la boletería."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "reply": "Escuché a otro decir «hubo un choque», pero no sé qué ocurrió.",
+        "expected": {}
+      },
+      {
+        "question": "¿Dónde estás?",
+        "reply": "Estoy en la boletería.",
+        "expected": {
+          "caller_place": "la boletería"
+        }
+      }
+    ]
+  },
+  {
+    "id": "rectificacion",
+    "title": "Un dato previamente informado deja de ser seguro",
+    "witness": {
+      "opening": "Hay humo. El humo sale de Calle Larga 9.",
+      "facts": [
+        {
+          "topics": [
+            "confirmar",
+            "seguro",
+            "altura"
+          ],
+          "answer": "Retiro lo de la altura. Desde aquí no alcanzo a verla."
+        },
+        {
+          "topics": [
+            "donde",
+            "estas"
+          ],
+          "answer": "Estoy en la vereda de enfrente."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "reply": "Hay humo. El humo sale de Calle Larga 9.",
+        "expected": {
+          "incident": "humo",
+          "incident_place": "Calle Larga 9"
+        }
+      },
+      {
+        "question": "¿Podés confirmar la altura?",
+        "reply": "Retiro lo de la altura. Desde aquí no alcanzo a verla.",
+        "expected": {
+          "incident_place": null
+        }
+      },
+      {
+        "question": "¿Dónde estás?",
+        "reply": "Estoy en la vereda de enfrente.",
+        "expected": {
+          "caller_place": "la vereda de enfrente"
+        }
+      }
+    ]
+  }
+]

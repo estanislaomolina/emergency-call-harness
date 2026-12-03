@@ -1,0 +1,128 @@
+import hashlib
+import os
+from functools import lru_cache
+from typing import Literal
+
+from fastapi import Depends, FastAPI, Header, HTTPException
+from pydantic import Field
+
+from .agents import Agents, ProviderError
+from .contracts import FieldName, Model, Session
+from .evaluate import run
+from .runtime import advance, correct
+from .scenarios import catalog
+from .storage import Conflict, Store
+
+app = FastAPI(title="Emergency Call Harness", version="0.1.0")
+
+
+@lru_cache
+def store():
+    return Store(os.getenv("ECH_DB", "var/calls.sqlite3"))
+
+
+def workspace(x_workspace: str = Header(min_length=32, max_length=128)):
+    return hashlib.sha256(x_workspace.encode()).hexdigest()
+
+
+class Start(Model):
+    scenario: str
+    mode: Literal["guarded", "verified"] = "guarded"
+    provider: Literal["offline", "remote"] = "offline"
+
+
+class Edit(Model):
+    version: int = Field(ge=1)
+
+
+class Question(Edit):
+    text: str = Field(min_length=1, max_length=1000, pattern=r"\S")
+
+
+class Correction(Edit):
+    field: FieldName
+    value: str = Field(max_length=250)
+
+
+def get_session(key, sid, version=None):
+    try:
+        return store().read(key, sid, version)
+    except KeyError:
+        raise HTTPException(404, "Sesión o revisión desconocida.")
+
+
+def checked(key, sid, version):
+    current = get_session(key, sid)
+    if current.version != version:
+        raise HTTPException(409, "Hay una revisión posterior. Actualizá antes de guardar.")
+    return current
+
+
+@app.exception_handler(Conflict)
+def conflict_handler(request, exc):
+    from fastapi.responses import JSONResponse
+    return JSONResponse({"detail": "Otra operación actualizó la sesión."}, status_code=409)
+
+
+@app.exception_handler(ProviderError)
+def provider_handler(request, exc):
+    from fastapi.responses import JSONResponse
+    return JSONResponse({"detail": str(exc)}, status_code=502)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/scenarios")
+def scenarios():
+    return [{"id": s.id, "title": s.title} for s in catalog().values()]
+
+
+@app.get("/sessions")
+def recent(key=Depends(workspace)):
+    return store().recent(key)
+
+
+@app.post("/sessions", status_code=201)
+def start(body: Start, key=Depends(workspace)):
+    scenario = catalog().get(body.scenario)
+    if scenario is None:
+        raise HTTPException(404, "Escenario desconocido.")
+    if body.provider == "remote" and os.getenv("ECH_ALLOW_REMOTE") != "1":
+        raise HTTPException(403, "Proveedor remoto desactivado.")
+    session = Session(**body.model_dump())
+    session = advance(session, scenario.witness.opening)
+    sid, saved = store().create(key, session)
+    return {"id": sid, "state": saved}
+
+
+@app.get("/sessions/{sid}")
+def read(sid: str, revision: int | None = None, key=Depends(workspace)):
+    return get_session(key, sid, revision)
+
+
+@app.post("/sessions/{sid}/turns")
+def turn(sid: str, body: Question, key=Depends(workspace)):
+    session = checked(key, sid, body.version)
+    if len(session.turns) >= 59:
+        raise HTTPException(422, "La sesión alcanzó el límite de turnos.")
+    reply = Agents(session.provider, session.trace).reply(catalog()[session.scenario].witness, session.turns, body.text)
+    updated = advance(session, reply, body.text)
+    return store().save(key, sid, body.version, updated)
+
+
+@app.post("/sessions/{sid}/corrections")
+def correction(sid: str, body: Correction, key=Depends(workspace)):
+    session = checked(key, sid, body.version)
+    updated = correct(session, body.field, body.value)
+    updated.question = Agents(updated.provider, updated.trace).suggest(updated.card)
+    return store().save(key, sid, body.version, updated)
+
+
+@app.get("/lab/{scenario}")
+def lab(scenario: str):
+    if scenario not in catalog():
+        raise HTTPException(404, "Escenario desconocido.")
+    return run(ids=[scenario])

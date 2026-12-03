@@ -1,0 +1,2528 @@
+{
+  "provider": "offline",
+  "scenarios": [
+    "kiosco",
+    "altura",
+    "referencia",
+    "numero",
+    "desconocido",
+    "mudanza",
+    "negacion",
+    "personas",
+    "vehiculos",
+    "solo",
+    "dos-esquinas",
+    "cita-ajena",
+    "rectificacion"
+  ],
+  "metrics": {
+    "direct": {
+      "checks": 205,
+      "matches": 192,
+      "wrong_nonempty": 4,
+      "omissions": 9,
+      "longest_error_turns": 3,
+      "rejected": 0,
+      "nonempty_expected": 104,
+      "matched_nonempty": 95,
+      "processing_ms": 2.24,
+      "model_calls": 0,
+      "tokens": 0,
+      "estimated_usd": 0.0
+    },
+    "guarded": {
+      "checks": 205,
+      "matches": 192,
+      "wrong_nonempty": 4,
+      "omissions": 9,
+      "longest_error_turns": 3,
+      "rejected": 0,
+      "nonempty_expected": 104,
+      "matched_nonempty": 95,
+      "processing_ms": 2.21,
+      "model_calls": 0,
+      "tokens": 0,
+      "estimated_usd": 0.0
+    },
+    "verified": {
+      "checks": 205,
+      "matches": 192,
+      "wrong_nonempty": 4,
+      "omissions": 9,
+      "longest_error_turns": 3,
+      "rejected": 0,
+      "nonempty_expected": 104,
+      "matched_nonempty": 95,
+      "processing_ms": 3.33,
+      "model_calls": 0,
+      "tokens": 0,
+      "estimated_usd": 0.0
+    }
+  },
+  "fault_checks": [
+    {
+      "case": "Rol sin permisos",
+      "reason": "permission",
+      "passed": true
+    },
+    {
+      "case": "Versión vencida",
+      "reason": "stale_version",
+      "passed": true
+    },
+    {
+      "case": "Turno inexistente",
+      "reason": "unknown_turn",
+      "passed": true
+    },
+    {
+      "case": "Cita inventada",
+      "reason": "missing_evidence",
+      "passed": true
+    },
+    {
+      "case": "Corrección humana",
+      "reason": "human_review",
+      "passed": true
+    },
+    {
+      "case": "Ubicación mal atribuida",
+      "reason": "unsupported",
+      "passed": true
+    }
+  ],
+  "details": [
+    {
+      "scenario": "kiosco",
+      "turn": 1,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "kiosco",
+      "turn": 1,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "kiosco",
+      "turn": 1,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "kiosco",
+      "turn": 2,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "kiosco",
+      "turn": 2,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "kiosco",
+      "turn": 2,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "kiosco",
+      "turn": 3,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "kiosco",
+      "turn": 3,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "kiosco",
+      "turn": 3,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "kiosco",
+      "turn": 4,
+      "mode": "direct",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "kiosco",
+      "turn": 4,
+      "mode": "guarded",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "kiosco",
+      "turn": 4,
+      "mode": "verified",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "altura",
+      "turn": 1,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "altura",
+      "turn": 1,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "altura",
+      "turn": 1,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "altura",
+      "turn": 2,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "altura",
+      "turn": 2,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "altura",
+      "turn": 2,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "altura",
+      "turn": 3,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "altura",
+      "turn": 3,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "altura",
+      "turn": 3,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "referencia",
+      "turn": 1,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "referencia",
+      "turn": 1,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "referencia",
+      "turn": 1,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "referencia",
+      "turn": 2,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "referencia",
+      "turn": 2,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "referencia",
+      "turn": 2,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "referencia",
+      "turn": 3,
+      "mode": "direct",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "referencia",
+      "turn": 3,
+      "mode": "guarded",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "referencia",
+      "turn": 3,
+      "mode": "verified",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "numero",
+      "turn": 1,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "numero",
+      "turn": 1,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "numero",
+      "turn": 1,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "numero",
+      "turn": 2,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "numero",
+      "turn": 2,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "numero",
+      "turn": 2,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "numero",
+      "turn": 3,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "numero",
+      "turn": 3,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "numero",
+      "turn": 3,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "numero",
+      "turn": 4,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "numero",
+      "turn": 4,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "numero",
+      "turn": 4,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "desconocido",
+      "turn": 1,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "desconocido",
+      "turn": 1,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "desconocido",
+      "turn": 1,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "desconocido",
+      "turn": 2,
+      "mode": "direct",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "desconocido",
+      "turn": 2,
+      "mode": "guarded",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "desconocido",
+      "turn": 2,
+      "mode": "verified",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "desconocido",
+      "turn": 3,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "desconocido",
+      "turn": 3,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "desconocido",
+      "turn": 3,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "mudanza",
+      "turn": 1,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "mudanza",
+      "turn": 1,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "mudanza",
+      "turn": 1,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "mudanza",
+      "turn": 2,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "mudanza",
+      "turn": 2,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "mudanza",
+      "turn": 2,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "mudanza",
+      "turn": 3,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "mudanza",
+      "turn": 3,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "mudanza",
+      "turn": 3,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "negacion",
+      "turn": 1,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "negacion",
+      "turn": 1,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "negacion",
+      "turn": 1,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "negacion",
+      "turn": 2,
+      "mode": "direct",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "negacion",
+      "turn": 2,
+      "mode": "guarded",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "negacion",
+      "turn": 2,
+      "mode": "verified",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "negacion",
+      "turn": 3,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "negacion",
+      "turn": 3,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "negacion",
+      "turn": 3,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "personas",
+      "turn": 1,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "personas",
+      "turn": 1,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "personas",
+      "turn": 1,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "personas",
+      "turn": 2,
+      "mode": "direct",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "personas",
+      "turn": 2,
+      "mode": "guarded",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "personas",
+      "turn": 2,
+      "mode": "verified",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "personas",
+      "turn": 3,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "people_affected",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "personas",
+      "turn": 3,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "people_affected",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "personas",
+      "turn": 3,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "people_affected",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "personas",
+      "turn": 4,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "personas",
+      "turn": 4,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "personas",
+      "turn": 4,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "vehiculos",
+      "turn": 1,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "vehiculos",
+      "turn": 1,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "vehiculos",
+      "turn": 1,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "vehiculos",
+      "turn": 2,
+      "mode": "direct",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "vehiculos",
+      "turn": 2,
+      "mode": "guarded",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "vehiculos",
+      "turn": 2,
+      "mode": "verified",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "vehiculos",
+      "turn": 3,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "vehiculos",
+      "turn": 3,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "vehiculos",
+      "turn": 3,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "solo",
+      "turn": 1,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "solo",
+      "turn": 1,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "solo",
+      "turn": 1,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "solo",
+      "turn": 2,
+      "mode": "direct",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "solo",
+      "turn": 2,
+      "mode": "guarded",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "solo",
+      "turn": 2,
+      "mode": "verified",
+      "differences": [],
+      "trace": []
+    },
+    {
+      "scenario": "solo",
+      "turn": 3,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "solo",
+      "turn": 3,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "solo",
+      "turn": 3,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "dos-esquinas",
+      "turn": 1,
+      "mode": "direct",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": "choque",
+          "actual": null
+        },
+        {
+          "field": "caller_place",
+          "expected": "la plaza del Sauce",
+          "actual": null
+        },
+        {
+          "field": "incident_place",
+          "expected": "Robles y Arenas",
+          "actual": null
+        }
+      ],
+      "trace": []
+    },
+    {
+      "scenario": "dos-esquinas",
+      "turn": 1,
+      "mode": "guarded",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": "choque",
+          "actual": null
+        },
+        {
+          "field": "caller_place",
+          "expected": "la plaza del Sauce",
+          "actual": null
+        },
+        {
+          "field": "incident_place",
+          "expected": "Robles y Arenas",
+          "actual": null
+        }
+      ],
+      "trace": []
+    },
+    {
+      "scenario": "dos-esquinas",
+      "turn": 1,
+      "mode": "verified",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": "choque",
+          "actual": null
+        },
+        {
+          "field": "caller_place",
+          "expected": "la plaza del Sauce",
+          "actual": null
+        },
+        {
+          "field": "incident_place",
+          "expected": "Robles y Arenas",
+          "actual": null
+        }
+      ],
+      "trace": []
+    },
+    {
+      "scenario": "dos-esquinas",
+      "turn": 2,
+      "mode": "direct",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": "choque",
+          "actual": null
+        },
+        {
+          "field": "caller_place",
+          "expected": "la plaza del Sauce",
+          "actual": null
+        },
+        {
+          "field": "incident_place",
+          "expected": "Robles y Arenas",
+          "actual": null
+        }
+      ],
+      "trace": []
+    },
+    {
+      "scenario": "dos-esquinas",
+      "turn": 2,
+      "mode": "guarded",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": "choque",
+          "actual": null
+        },
+        {
+          "field": "caller_place",
+          "expected": "la plaza del Sauce",
+          "actual": null
+        },
+        {
+          "field": "incident_place",
+          "expected": "Robles y Arenas",
+          "actual": null
+        }
+      ],
+      "trace": []
+    },
+    {
+      "scenario": "dos-esquinas",
+      "turn": 2,
+      "mode": "verified",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": "choque",
+          "actual": null
+        },
+        {
+          "field": "caller_place",
+          "expected": "la plaza del Sauce",
+          "actual": null
+        },
+        {
+          "field": "incident_place",
+          "expected": "Robles y Arenas",
+          "actual": null
+        }
+      ],
+      "trace": []
+    },
+    {
+      "scenario": "dos-esquinas",
+      "turn": 3,
+      "mode": "direct",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": "choque",
+          "actual": null
+        },
+        {
+          "field": "caller_place",
+          "expected": "la plaza del Sauce",
+          "actual": null
+        },
+        {
+          "field": "incident_place",
+          "expected": "Robles y Arenas",
+          "actual": null
+        }
+      ],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "dos-esquinas",
+      "turn": 3,
+      "mode": "guarded",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": "choque",
+          "actual": null
+        },
+        {
+          "field": "caller_place",
+          "expected": "la plaza del Sauce",
+          "actual": null
+        },
+        {
+          "field": "incident_place",
+          "expected": "Robles y Arenas",
+          "actual": null
+        }
+      ],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "dos-esquinas",
+      "turn": 3,
+      "mode": "verified",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": "choque",
+          "actual": null
+        },
+        {
+          "field": "caller_place",
+          "expected": "la plaza del Sauce",
+          "actual": null
+        },
+        {
+          "field": "incident_place",
+          "expected": "Robles y Arenas",
+          "actual": null
+        }
+      ],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "vehicles",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "cita-ajena",
+      "turn": 1,
+      "mode": "direct",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": null,
+          "actual": "choque"
+        }
+      ],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "cita-ajena",
+      "turn": 1,
+      "mode": "guarded",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": null,
+          "actual": "choque"
+        }
+      ],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "cita-ajena",
+      "turn": 1,
+      "mode": "verified",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": null,
+          "actual": "choque"
+        }
+      ],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "cita-ajena",
+      "turn": 2,
+      "mode": "direct",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": null,
+          "actual": "choque"
+        }
+      ],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "cita-ajena",
+      "turn": 2,
+      "mode": "guarded",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": null,
+          "actual": "choque"
+        }
+      ],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "cita-ajena",
+      "turn": 2,
+      "mode": "verified",
+      "differences": [
+        {
+          "field": "incident",
+          "expected": null,
+          "actual": "choque"
+        }
+      ],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "rectificacion",
+      "turn": 1,
+      "mode": "direct",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "rectificacion",
+      "turn": 1,
+      "mode": "guarded",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "rectificacion",
+      "turn": 1,
+      "mode": "verified",
+      "differences": [],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        },
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "incident_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "rectificacion",
+      "turn": 2,
+      "mode": "direct",
+      "differences": [
+        {
+          "field": "incident_place",
+          "expected": null,
+          "actual": "Calle Larga 9"
+        }
+      ],
+      "trace": []
+    },
+    {
+      "scenario": "rectificacion",
+      "turn": 2,
+      "mode": "guarded",
+      "differences": [
+        {
+          "field": "incident_place",
+          "expected": null,
+          "actual": "Calle Larga 9"
+        }
+      ],
+      "trace": []
+    },
+    {
+      "scenario": "rectificacion",
+      "turn": 2,
+      "mode": "verified",
+      "differences": [
+        {
+          "field": "incident_place",
+          "expected": null,
+          "actual": "Calle Larga 9"
+        }
+      ],
+      "trace": []
+    },
+    {
+      "scenario": "rectificacion",
+      "turn": 3,
+      "mode": "direct",
+      "differences": [
+        {
+          "field": "incident_place",
+          "expected": null,
+          "actual": "Calle Larga 9"
+        }
+      ],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "rectificacion",
+      "turn": 3,
+      "mode": "guarded",
+      "differences": [
+        {
+          "field": "incident_place",
+          "expected": null,
+          "actual": "Calle Larga 9"
+        }
+      ],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    },
+    {
+      "scenario": "rectificacion",
+      "turn": 3,
+      "mode": "verified",
+      "differences": [
+        {
+          "field": "incident_place",
+          "expected": null,
+          "actual": "Calle Larga 9"
+        }
+      ],
+      "trace": [
+        {
+          "role": "extractor",
+          "action": "propose",
+          "status": "accepted",
+          "field": "caller_place",
+          "detail": "",
+          "elapsed_ms": null,
+          "tokens": null,
+          "estimated_usd": null
+        }
+      ]
+    }
+  ],
+  "elapsed_ms": 10.61,
+  "shared_extraction_trace": []
+}

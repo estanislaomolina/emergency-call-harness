@@ -1,0 +1,71 @@
+# Emergency Call Harness
+
+Aplicación educativa para entrevistar a un testigo ficticio y observar cómo cambia una Carta de Llamada. El operador puede hacer preguntas, inspeccionar las citas del extractor, corregir un campo y consultar versiones anteriores. El laboratorio compara tres configuraciones sobre transcripciones idénticas. Todos los casos distribuidos son sintéticos. El sistema no está destinado a la atención real de emergencias.
+
+## Ejecutar con Docker
+
+Desde la carpeta del repositorio:
+
+```sh
+docker compose up --build -d
+```
+
+Abrir [el panel](http://localhost:8501). Compose ejecuta una API FastAPI y una interfaz Streamlit sobre la misma imagen. La API sólo es accesible dentro de la red de Compose y el panel se publica en la interfaz de loopback. SQLite persiste en el volumen `calls`. El modo inicial usa reglas locales y funciona sin clave de API. Para detener el despliegue, ejecutar `docker compose down`.
+
+## Ejecutar sin Docker
+
+Con Python 3.14, crear un entorno virtual, activarlo e instalar `python -m pip install -r requirements-dev.txt`. Abrir dos terminales en la raíz con el entorno activo:
+
+```sh
+python -m uvicorn emergency.api:app --host 127.0.0.1 --port 8000
+python -m streamlit run dashboard.py --server.address=127.0.0.1 --server.port=8501
+```
+
+El panel usa `ECH_BACKEND` para localizar la API. Su valor predeterminado es `http://127.0.0.1:8000`. La API ofrece documentación interactiva en `/docs` y usa `ECH_DB` o `var/calls.sqlite3` como base de datos.
+
+## Recorrido para la demo
+
+1. Elegir **Dos ubicaciones en una llamada** e iniciar la simulación. La primera intervención ubica al testigo en el kiosco. La ubicación del choque está pendiente.
+2. Preguntar **¿Dónde ocurrió el incidente?**. Abrir la carta y ver el valor propuesto y la cita del turno 3.
+3. En **Confirmar o corregir un dato**, guardar la ubicación con un valor elegido por el operador. Repetir la pregunta. En la traza aparece el rechazo `human_review` y la corrección humana se conserva.
+4. Abrir **Registro de incidentes**, seleccionar la llamada y recorrer las revisiones.
+5. En **Laboratorio**, reproducir **Ubicaciones en una misma frase**. Comparar el estado esperado y el obtenido. Revisar también los fallos deliberados. Las divergencias son parte del experimento.
+
+## Componentes y permisos
+
+| Componente | Entradas y operaciones |
+|---|---|
+| Llamante | Ficha del testigo, diálogo y pregunta. Sólo produce una respuesta. |
+| Extractor | Turnos ya ocurridos. Propone campo, valor, número de turno y cita literal. Puede proponer un valor desconocido con evidencia de retractación. |
+| Verificador | Turnos y propuesta. Evalúa si la frase sustenta el valor para ese campo. Sólo devuelve un dictamen. |
+| Asistente | Campos conocidos y pendientes. Sugiere una pregunta al operador. |
+| Runtime | Autorización por rol, verificación de versión, turno, procedencia del hablante, presencia de cita y protección de revisión humana. |
+| Almacén | Versionado optimista y transacciones SQLite. Una operación concurrente sobre una revisión anterior obtiene HTTP 409. La conversación y la carta se guardan juntas. |
+
+El modo directo opera únicamente en el laboratorio sobre estados en memoria. Los casos de referencia y expectativas no se incluyen en los contextos enviados al modelo. La configuración offline utiliza reglas y coincidencia de palabras en el llamante. Las respuestas libres y las paráfrasis pueden quedar sin interpretar. El verificador local comparte reglas con el extractor.
+
+## Proveedor de modelo opcional
+
+Configurar `ECH_ALLOW_REMOTE=1`, `ECH_API_URL` (URL completa de chat completions), `ECH_MODEL` y `ECH_API_KEY` en el servidor. Para Docker, copiar `.env.example` como `.env` y completar los valores. Para ejecución directa, definir variables de entorno en las terminales correspondientes. Activar el selector de proveedor en la interfaz con `ECH_ALLOW_REMOTE=1`. La integración requiere que el servidor admita herramientas con esquemas JSON y selección de función. También se puede usar un servidor de inferencia local compatible.
+
+Sólo elegir este modo si se desea enviar los datos del escenario al proveedor configurado. La clave se utiliza en el backend. Las tarifas opcionales `ECH_INPUT_USD_PER_M` y `ECH_OUTPUT_USD_PER_M` permiten estimar costo en dólares por millón de tokens. Una métrica ausente se representa con null. Un rechazo de formato habilita un reintento acotado. Un fallo de transporte aborta el turno y mantiene la revisión anterior.
+
+## Evaluación y pruebas
+
+```sh
+python -m pytest -q
+python -m emergency.evaluate --output reports/local/offline.json
+python -m emergency.evaluate --provider remote --scenario kiosco --output reports/local/modelo-kiosco.json
+```
+
+El comando remoto requiere configuración explícita y puede consumir recursos del proveedor. Cada diálogo tiene estados esperados incrementales: los campos omitidos conservan su valor previo y null expresa desconocido. Se comprueban cinco campos al final de cada intervención del testigo. Las comparaciones normalizan mayúsculas y espacios. Un sinónimo puede contar como diferencia literal.
+
+El laboratorio reutiliza una misma extracción para comparar aceptación directa, controles deterministas y controles con verificación. Imputa la latencia de extracción a cada alternativa, aunque se haya ejecutado una sola vez. Se miden coincidencias, omisiones, valores no vacíos distintos del esperado y máxima duración consecutiva del error para un campo. El conjunto es pequeño y conocido. Los resultados caracterizan estos casos y el proveedor indicado.
+
+El archivo [reports/offline.json](reports/offline.json) contiene la corrida local. Los casos de contraste incluyen una corrección, una negación y ubicaciones mencionadas en la misma frase. En los fallos inyectados la herramienta comprueba el rechazo y que la carta siga intacta. Pytest también provoca un fallo del proveedor y dos escrituras concurrentes.
+
+## Sesiones y despliegue
+
+El panel genera una clave aleatoria por sesión de navegador. El backend almacena su hash y restringe las lecturas y escrituras a ese espacio. Al terminar o perder la sesión de Streamlit se pierde el acceso a su registro desde el panel. Esta separación es para la demo y no constituye un sistema de cuentas. Para un alojamiento compartido se necesita controlar acceso y consumo en el servicio de entrada. No cargar información personal.
+
+La propuesta formal está en [el PDF del proyecto](Propuesta%20-%20Emergency%20Call%20Harness.pdf).
