@@ -14,3 +14,29 @@ La corrida con reglas locales obtuvo 192/205 coincidencias en las tres configura
 
 - [Corrida comparativa con modelo local](modelo-local.json)
 - [Corrida con reglas locales](offline.json)
+
+
+## Reproducir la corrida de modelo
+
+Obtener [llama.cpp b12939](https://github.com/ggml-org/llama.cpp/releases/tag/b12939) y el archivo `qwen2.5-1.5b-instruct-q4_k_m.gguf` del [repositorio oficial del modelo](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF). El SHA-256 del GGUF utilizado fue `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`.
+
+Iniciar el servidor de inferencia con cuatro hilos de CPU:
+
+```sh
+llama-server -m qwen2.5-1.5b-instruct-q4_k_m.gguf -t 4 -c 4096 -np 1 --host 127.0.0.1 --port 8763 --jinja --alias ech-local
+```
+
+Desde PowerShell, con el entorno Python del proyecto activo:
+
+```powershell
+$env:ECH_API_URL='http://127.0.0.1:8763/v1/chat/completions'
+$env:ECH_MODEL='ech-local'
+$env:ECH_API_KEY='local-demo'
+$env:ECH_OUTPUT_MODE='json_schema'
+$env:ECH_TIMEOUT_SECONDS='90'
+$env:ECH_INPUT_USD_PER_M='0'
+$env:ECH_OUTPUT_USD_PER_M='0'
+python -m emergency.suite --output reports/local/modelo-serie.json
+```
+
+El valor de la clave en este ejemplo es un marcador para el servidor local. El importe cero corresponde a tarifas de API configuradas en cero. El cálculo no incluye hardware ni electricidad.
