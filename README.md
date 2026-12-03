@@ -46,7 +46,7 @@ El modo directo opera únicamente en el laboratorio sobre estados en memoria. Lo
 
 ## Proveedor de modelo opcional
 
-Configurar `ECH_ALLOW_REMOTE=1`, `ECH_API_URL` (URL completa de chat completions), `ECH_MODEL` y `ECH_API_KEY` en el servidor. Para Docker, copiar `.env.example` como `.env` y completar los valores. Para ejecución directa, definir variables de entorno en las terminales correspondientes. Activar el selector de proveedor en la interfaz con `ECH_ALLOW_REMOTE=1`. La integración requiere que el servidor admita herramientas con esquemas JSON y selección de función. También se puede usar un servidor de inferencia local compatible.
+Configurar `ECH_ALLOW_REMOTE=1`, `ECH_API_URL` (URL completa de chat completions), `ECH_MODEL` y `ECH_API_KEY` en el servidor. Para Docker, copiar `.env.example` como `.env` y completar los valores. Para ejecución directa, definir variables de entorno en las terminales correspondientes. Activar el selector de proveedor en la interfaz con `ECH_ALLOW_REMOTE=1`. La integración requiere que el servidor admita herramientas con esquemas JSON y selección de función. También se puede usar un servidor de inferencia local compatible. La variable opcional `ECH_OUTPUT_MODE=json_schema` utiliza salida restringida por esquema en servidores que la admiten; el runtime conserva las mismas validaciones. El modo predeterminado usa tool calling.
 
 Sólo elegir este modo si se desea enviar los datos del escenario al proveedor configurado. La clave se utiliza en el backend. Las tarifas opcionales `ECH_INPUT_USD_PER_M` y `ECH_OUTPUT_USD_PER_M` permiten estimar costo en dólares por millón de tokens. Una métrica ausente se representa con null. Un rechazo de formato habilita un reintento acotado. Un fallo de transporte aborta el turno y mantiene la revisión anterior.
 
@@ -64,8 +64,10 @@ El laboratorio reutiliza una misma extracción para comparar aceptación directa
 
 El archivo [reports/offline.json](reports/offline.json) contiene la corrida local. Los casos de contraste incluyen una corrección, una negación y ubicaciones mencionadas en la misma frase. En los fallos inyectados la herramienta comprueba el rechazo y que la carta siga intacta. Pytest también provoca un fallo del proveedor y dos escrituras concurrentes.
 
+La [comparación con el modelo local](reports/README.md) incluye los 13 escenarios, el consumo y los resultados por turno. Para reanudar una corrida con la misma configuración, usar `python -m emergency.suite --output reports/local/modelo-serie.json`.
+
 ## Sesiones y despliegue
 
-El panel genera una clave aleatoria por sesión de navegador. El backend almacena su hash y restringe las lecturas y escrituras a ese espacio. Al terminar o perder la sesión de Streamlit se pierde el acceso a su registro desde el panel. Esta separación es para la demo y no constituye un sistema de cuentas. Para un alojamiento compartido se necesita controlar acceso y consumo en el servicio de entrada. No cargar información personal.
+El panel genera una clave aleatoria por sesión de navegador. El backend almacena su hash y restringe las lecturas y escrituras a ese espacio. En «Acceso a mi registro» se puede copiar la clave para recuperar el historial en otro navegador. La clave funciona como una credencial y debe conservarse en privado. Esta separación es para la demo y no constituye un sistema de cuentas. Para un alojamiento compartido se necesita controlar acceso y consumo en el servicio de entrada. No cargar información personal.
 
 La propuesta formal está en [el PDF del proyecto](Propuesta%20-%20Emergency%20Call%20Harness.pdf).

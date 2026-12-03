@@ -16,7 +16,7 @@ if "workspace" not in st.session_state:
 def api(method, path, **kwargs):
     try:
         response = httpx.request(method, BASE + path, headers={"X-Workspace": st.session_state.workspace},
-                                 timeout=240, **kwargs)
+                                 timeout=600, **kwargs)
         if not response.is_success:
             st.error(f"Solicitud rechazada ({response.status_code}). {response.json().get('detail', '')}")
             st.stop()
@@ -51,6 +51,18 @@ def select_scenario(key):
 st.title("Emergency Call Harness")
 st.caption("Simulación educativa por texto · Casos ficticios")
 names = {s["id"]: s["title"] for s in api("GET", "/scenarios")}
+with st.sidebar.expander("Acceso a mi registro"):
+    st.caption("Guardá esta clave para recuperar tus llamadas después de cerrar el navegador.")
+    st.code(st.session_state.workspace, language=None)
+    with st.form("recover_workspace", clear_on_submit=True):
+        recover = st.text_input("Clave de un registro anterior", type="password", max_chars=128)
+        if st.form_submit_button("Recuperar registro"):
+            if not (32 <= len(recover.strip()) <= 128) or not recover.isascii() or not all(c.isalnum() or c in "-_" for c in recover.strip()):
+                st.error("La clave debe tener entre 32 y 128 caracteres válidos.")
+            else:
+                st.session_state.workspace = recover.strip()
+                st.session_state.pop("sid", None)
+                st.rerun()
 page = st.sidebar.radio("Espacio", ["Operaciones", "Registro de incidentes", "Laboratorio"])
 if page == "Laboratorio":
     st.header("Laboratorio de evaluación")
@@ -60,17 +72,30 @@ if page == "Laboratorio":
         st.session_state.report = api("GET", "/lab/" + quote(scenario))
     report = st.session_state.get("report")
     if report and report["scenarios"] == [scenario]:
-        st.table(report["metrics"])
-        differences = [row for row in report["details"] if row["differences"]]
-        if differences:
-            st.write("Primera diferencia observada")
-            st.json(differences[0])
+        labels = {"direct":"Directa", "guarded":"Con controles", "verified":"Con verificador"}
+        st.table([{"Configuración": labels[k], "Aciertos": v["matches"], "Campos evaluados": v["checks"],
+                   "Omisiones": v["omissions"], "Valores distintos": v["wrong_nonempty"],
+                   "Mayor duración del error (turnos)": v["longest_error_turns"]} for k, v in report["metrics"].items()])
+        mode = st.selectbox("Configuración que querés inspeccionar", labels, format_func=labels.get)
+        rows = [row for row in report["details"] if row["mode"] == mode]
+        first = next((row for row in rows if row["differences"]), None)
+        if first:
+            st.warning(f"La primera diferencia aparece en la intervención {first['turn']} del testigo.")
         else:
             st.success("Los estados coinciden con las expectativas de este escenario.")
+        number = st.slider("Intervención del testigo", 1, len(rows), 1, key="step_"+scenario)
+        row = rows[number-1]
+        if row.get("question"):
+            st.text("Operador · " + row["question"])
+        st.text("Testigo · " + row.get("caller", ""))
+        st.table([{"Campo": label, "Esperado": row.get("expected", {}).get(field) or "Pendiente",
+                   "Registrado": (row.get("card", {}).get(field) or {}).get("value") or "Pendiente"}
+                  for field, label in LABELS.items()])
+        with st.expander("Inspeccionar operaciones de esta intervención"):
+            st.json(row["trace"])
         st.write("Inyección de fallos")
-        st.table(report["fault_checks"])
-        with st.expander("Traza por turno"):
-            st.json(report["details"])
+        st.table([{"Caso": item["case"], "Motivo": item["reason"], "Carta protegida": item["passed"]}
+                  for item in report["fault_checks"]])
     st.stop()
 
 if page == "Registro de incidentes":

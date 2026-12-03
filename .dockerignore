@@ -1,9 +1,8 @@
-.git
-.venv
-__pycache__
-.pytest_cache
-.env
-.streamlit/secrets.toml
-var
-reports/local
-*.pdf
+*
+!Dockerfile
+!requirements.txt
+!emergency/
+!emergency/*.py
+!emergency/data/
+!emergency/data/scenarios.json
+!dashboard.py

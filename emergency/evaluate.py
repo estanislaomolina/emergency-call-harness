@@ -66,6 +66,9 @@ def run(provider="offline", ids=None):
                         stats["wrong_nonempty" if actual else "omissions"] += 1
                         differences.append({"field": field.value, "expected": expected.get(field), "actual": actual})
                 details.append({"scenario": ident, "turn": number, "mode": mode, "differences": differences,
+                                "caller": step.reply, "question": step.question,
+                                "expected": {f.value: v for f, v in expected.items()},
+                                "card": {f.value: e.model_dump() for f, e in session.card.items()},
                                 "trace": [t.model_dump(mode="json") for t in session.trace]})
     for mode, stats in results.items():
         stats["processing_ms"] = round(stats["processing_ms"], 2)
