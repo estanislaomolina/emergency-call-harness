@@ -42,6 +42,8 @@ La UI captura audio y reproduce la voz del testigo ficticio sobre el mismo estad
 
 El flujo grabado sigue siendo el control reproducible. La voz en vivo añade incertidumbre de tiempos y solapamientos que se medirá en su propio recorrido.
 
+Prueba local de navegador. Con una voz de Edge en castellano, el reproductor notificó el inicio de voz a los 809 ms en un ensayo. El botón de interrupción abrió el micrófono de prueba. Una regresión separada comprueba que un evento tardío de la locución cancelada no vuelve a cambiar el estado. La medición puntual cubre el inicio de la síntesis después del clic, sin sumar STT ni inferencia.
+
 ## Política de actualización
 
 Al implementar una decisión, actualizar su estado y enlazar código, prueba o reporte. Registrar nuevas elecciones de motor STT, corpus o proveedor cuando haya evidencia para aceptarlas. Si se reemplaza una decisión, conservar la anterior con una referencia a su sucesora.
