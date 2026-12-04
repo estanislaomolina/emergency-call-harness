@@ -39,11 +39,21 @@ El panel usa `ECH_BACKEND` para localizar la API. Su valor predeterminado es `ht
 
 ## Audio grabado
 
-Configurar en el backend `ECH_FFMPEG`, `ECH_WHISPER_CLI` y `ECH_WHISPER_MODEL` con rutas a los ejecutables de FFmpeg y [whisper.cpp](https://github.com/ggml-org/whisper.cpp), y a un modelo multilingüe. Reiniciar el backend y abrir **Audio grabado**. La integración se verificó en ejecución local. La imagen Docker base arranca sin STT.
+Configurar en el backend `ECH_FFMPEG`, `ECH_WHISPER_CLI` y `ECH_WHISPER_MODEL` con rutas a los ejecutables de FFmpeg y [whisper.cpp](https://github.com/ggml-org/whisper.cpp), y a un modelo multilingüe. Reiniciar el backend y abrir **Audio grabado**. La integración se verificó en ejecución local. Para incluir las herramientas en Docker, definir `ECH_STT_MODEL_FILE` con la ruta absoluta al GGML del [piloto](reports/stt-piloto.md) y ejecutar `docker compose -f compose.yaml -f compose.stt.yaml up --build -d`. Compose monta el modelo como sólo lectura. La imagen predeterminada de texto conserva su arranque liviano.
 
 Importar una grabación de hasta 8 MiB y 120 segundos. El transcriptor local produce segmentos con marcas de tiempo. El operador escucha desde el segmento seleccionado, identifica al hablante y puede corregir el texto. La Carta de Llamada se recompone con el extractor por reglas a partir de los segmentos identificados como testigo. Las correcciones humanas de la carta se conservan. El historial guarda las versiones de transcripción y la carta en SQLite. La grabación queda disponible para reproducción en la sesión activa del navegador.
 
 El audio temporal se procesa en el equipo. Para repetir la medición de los tres casos consentidos, ejecutar `python -m scripts.audio_pilot --output reports/local/stt-piloto.json`. El [informe de STT](reports/stt-piloto.md) documenta el modelo y la métrica.
+
+## Despacho simulado, skills y micrófono
+
+En **Despacho simulado**, abrir una sesión y buscar una de las direcciones públicas de prueba en Georef. Elegir un candidato y confirmarlo desde el panel. Si el servicio externo falla, la revisión manual de una ubicación ficticia permite continuar. Sólo se envían las direcciones predefinidas del ejercicio a Georef.
+
+La propuesta elige una unidad libre del tipo seleccionado por el operador. Sólo la aprobación manual ocupa la unidad. Dos incidentes del mismo registro comparten flota. Un cambio en la carta invalida un plan pendiente y una aprobación repetida conserva el resultado. Rechazar un plan pendiente deja la flota disponible y liberar una asignación activa devuelve el recurso al ejercicio.
+
+Las sugerencias de recepción muestran el nodo educativo activo, su sección de referencia y su versión en la traza. Las adaptaciones cubren identificación del incidente, aclaración y confirmación de ubicación, y revisión de audio con hablante incierto. El asistente con modelo sólo recibe el paso aplicable en esas ramas. [Decisiones de arquitectura](docs/ADR.md)
+
+En **Operaciones**, la entrada **Micrófono** permite grabar, transcribir localmente y revisar la pregunta antes de enviarla al testigo. El botón **Escuchar testigo** usa una voz en castellano instalada en el navegador o sistema y habilita **Interrumpir** durante la reproducción. Si no hay una voz local disponible, la respuesta queda visible como texto. El flujo es por turnos. La interrupción detiene la lectura del turno generado.
 
 ## Componentes y permisos
 

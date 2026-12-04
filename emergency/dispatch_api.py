@@ -1,0 +1,96 @@
+import json
+from functools import lru_cache
+from typing import Literal
+
+import httpx
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import Field
+
+from . import georef
+from .agents import Agents
+from .skills import use_next
+from .cad import Dispatch, UnitKind
+from .contracts import FieldName, Model, Trace
+from .runtime import correct
+from .storage import Conflict
+
+
+class Revision(Model):
+    version: int = Field(ge=1)
+
+
+class Lookup(Revision):
+    place: Literal["cordoba", "rosario"]
+
+
+class Confirm(Revision):
+    query_id: str = Field(max_length=36)
+    index: int = Field(ge=0, le=4)
+
+
+class Propose(Revision):
+    kind: UnitKind
+
+
+class Action(Model):
+    action: Literal["approve", "reject", "release"]
+
+
+def routes(workspace, store, checked, get_session):
+    router = APIRouter(prefix="/cad")
+
+    @lru_cache
+    def cad(db):
+        return Dispatch(db)
+
+    @router.get("/places")
+    def places():
+        return {key: f"{place['direccion']} · {place['departamento'].title()}, {place['provincia'].title()}"
+                for key, place in georef.PLACES.items()}
+
+    @router.get("/{sid}")
+    def read(sid: str, key=Depends(workspace)):
+        get_session(key, sid)
+        return cad(store()).read(key, sid)
+
+    @router.post("/{sid}/georef")
+    def lookup(sid: str, body: Lookup, key=Depends(workspace)):
+        checked(key, sid, body.version)
+        try:
+            candidates = [item.model_dump() for item in georef.search(body.place)]
+        except (httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError) as exc:
+            raise HTTPException(502, "Georef no está disponible o devolvió una respuesta inválida.") from exc
+        ident = cad(store()).save_query(key, sid, body.version, body.place, json.dumps(candidates))
+        return {"id": ident, "candidates": candidates}
+
+    @router.post("/{sid}/location")
+    def confirm(sid: str, body: Confirm, key=Depends(workspace)):
+        session = checked(key, sid, body.version)
+        row = cad(store()).query(key, sid, body.query_id)
+        if row is None:
+            raise HTTPException(404, "Consulta geográfica desconocida.")
+        version, payload = row
+        if version != body.version:
+            raise Conflict("La consulta corresponde a una revisión anterior de la carta.")
+        candidates = json.loads(payload)
+        if body.index >= len(candidates):
+            raise HTTPException(422, "Candidato geográfico inexistente.")
+        state = correct(session, FieldName.incident_place, candidates[body.index]["label"])
+        state.trace.append(Trace(role="operator", action="confirm_georef", status="ok",
+                                 field=FieldName.incident_place, detail=body.query_id))
+        state.question = use_next(state, Agents(state.provider, state.trace))
+        return store().save(key, sid, body.version, state)
+
+    @router.post("/{sid}/plans", status_code=201)
+    def propose(sid: str, body: Propose, key=Depends(workspace)):
+        get_session(key, sid)
+        return {"id": cad(store()).propose(key, sid, body.version, body.kind)}
+
+    @router.post("/{sid}/plans/{plan_id}")
+    def transition(sid: str, plan_id: str, body: Action, key=Depends(workspace)):
+        try:
+            return {"status": cad(store()).transition(key, sid, plan_id, body.action)}
+        except KeyError as exc:
+            raise HTTPException(404, "Plan o incidente desconocido.") from exc
+
+    return router

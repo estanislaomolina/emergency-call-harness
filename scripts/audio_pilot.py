@@ -37,6 +37,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--language", choices=("auto", "es", "fr", "en"), default="auto")
+    parser.add_argument("--all-spanish", action="store_true", help="Usa los 17 casos con testigo en castellano.")
     args = parser.parse_args()
     source = "SoumiaDermouche/multilingual-emergency-calls"
     results = []
@@ -44,10 +45,15 @@ def main():
         catalog = client.get("https://datasets-server.huggingface.co/first-rows",
                              params={"dataset": source, "config": "default", "split": "test"})
         rows = {item["row"]["call_id"]: item["row"] for item in catalog.raise_for_status().json()["rows"]}
-        for name, expected_hash in IDS.items():
+        selected = [name for name, row in rows.items() if row["language"] == "es"] if args.all_spanish else list(IDS)
+        if args.all_spanish and len(selected) != 17:
+            raise SystemExit("La lista remota ya no coincide con los 17 casos documentados.")
+        for name in selected:
+            expected_hash = IDS.get(name)
             row = rows[name]
             audio = client.get(row["audio"][0]["src"]).raise_for_status().content
-            if hashlib.sha256(audio).hexdigest() != expected_hash:
+            audio_hash = hashlib.sha256(audio).hexdigest()
+            if expected_hash and audio_hash != expected_hash:
                 raise SystemExit(f"El archivo {name} cambió.")
             started = perf_counter()
             segments = transcribe(audio, language=args.language)
@@ -55,7 +61,7 @@ def main():
             reference = tokens(re.sub(r"(?im)^\s*(?:Operator|Caller):", "", row["transcription"]))
             hypothesis = tokens(" ".join(segment.text for segment in segments))
             errors = edit_distance(reference, hypothesis)
-            results.append({"id":name,"segments":len(segments),"elapsed_seconds":round(elapsed,2),
+            results.append({"id":name,"sha256":audio_hash,"segments":len(segments),"elapsed_seconds":round(elapsed,2),
                             "errors":errors,"reference_words":len(reference),
                             "wer":round(errors/len(reference),4)})
             print(results[-1], flush=True)

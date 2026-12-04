@@ -12,7 +12,7 @@ Se descartó escribir desde la salida libre del modelo porque impide atribuir y 
 
 ## ADR-002 · Audio derivado a eventos de conversación
 
-**Estado:** implementado para grabaciones locales con whisper.cpp y revisión manual. La captura de parciales, diarización y Docker con STT quedan pendientes. [Piloto](../reports/stt-piloto.md).
+**Estado:** implementado para grabaciones locales con whisper.cpp y revisión manual. La captura de parciales y la diarización automática quedan pendientes. Se preparó una etapa audio para Docker, que aún requiere probar el build y la ejecución. [Piloto](../reports/stt-piloto.md).
 
 Conservar el ingreso por texto y añadir un adaptador local de STT. Cada segmento tendrá un ID, inicio y fin en milisegundos, texto, revisión, origen y hablante cuando pueda determinarse. Los parciales pertenecen a la vista de captura. Las propuestas con efectos persistentes sólo se basan en segmentos finalizados. Ante una revisión, invalidar propuestas dependientes y volver a evaluarlas con evidencia actualizada.
 
@@ -20,7 +20,7 @@ Procesar primero grabaciones. Se eligió [whisper.cpp](https://github.com/ggml-o
 
 ## ADR-003 · Consultas geográficas de sólo lectura y CAD simulado
 
-**Estado:** propuesta. Georef respondió HTTP 200 y devolvió un candidato para una dirección pública de ejemplo en Córdoba. El adaptador todavía está pendiente.
+**Estado:** implementada para el ejercicio local. Georef está integrado con direcciones públicas predefinidas y el CAD guarda planes y unidades ficticias en SQLite. La propuesta usa un selector determinista sobre la categoría elegida por el operador.
 
 Exponer operaciones diferenciadas para buscar candidatos, consultar unidades ficticias, proponer y aprobar. El candidato inicial es [Georef](https://www.argentina.gob.ar/georef/referencia-completa-de-la-api), con direcciones públicas preparadas para los escenarios argentinos. Las evaluaciones de grabaciones extranjeras pueden detenerse en extracción y evidencia. El contrato permite adaptar otro proveedor por jurisdicción si se justifica.
 
@@ -28,7 +28,7 @@ Conservar los resultados geográficos como candidatos con origen, lugar consulta
 
 ## ADR-004 · Carga progresiva de skills citadas y versionadas
 
-**Estado:** propuesta.
+**Estado:** implementada como suite educativa de cuatro nodos de recepción.
 
 Definir un índice compacto y nodos con ID, versión, referencias, condición de entrada, campos a verificar y transiciones. El harness autoriza la carga puntual y registra el camino. El código valida transiciones y las exigencias de aprobación. Modelar la suite educativa a partir de referencias de recepción pública como [NENA-STA-020.2-2026](https://cdn.ymaws.com/www.nena.org/resource/resmgr/standards/standards1/NENA-STA-020.2-2026_911CallP.pdf), con paráfrasis y referencias por sección. La suite se limita a captura, verificación y aclaración de información.
 
@@ -36,7 +36,7 @@ Cargar el documento entero dificulta saber qué sección intervino. Una búsqued
 
 ## ADR-005 · Voz interactiva sobre la misma sesión
 
-**Estado:** propuesta como segundo incremento.
+**Estado:** implementada la interacción por turnos. El operador puede interrumpir la reproducción local. La captura simultánea y la cancelación de inferencia quedan pendientes.
 
 La UI captura audio y reproduce la voz del testigo ficticio sobre el mismo estado de conversación. Primero implementar turnos de micrófono. Para interrupciones, asociar el audio saliente y sus operaciones a un ID de generación. Cancelar la reproducción activa y descartar resultados tardíos de esa generación. Registrar tiempo al primer audio y eventos de cancelación en pruebas por separado.
 

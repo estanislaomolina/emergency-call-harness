@@ -1,0 +1,12 @@
+services:
+  api:
+    build:
+      context: .
+      target: audio
+    volumes:
+      - type: bind
+        source: ${ECH_STT_MODEL_FILE:?Indicá la ruta de ggml-base.bin}
+        target: /models/ggml-base.bin
+        read_only: true
+        bind:
+          create_host_path: false

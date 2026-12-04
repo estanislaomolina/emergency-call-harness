@@ -13,6 +13,7 @@ from .runtime import review_proposals
 
 MAX_AUDIO_BYTES = 8 * 1024 * 1024
 MAX_DURATION_MS = 120_000
+from .skills import use_next
 
 
 class AudioError(RuntimeError):
@@ -78,6 +79,6 @@ def rebuild(session: Session) -> Session:
         updated.turns.append(Turn(role=role, text=segment.text))
         if role == "caller":
             review_proposals(updated, agents.extract(updated.turns), agents, updated.mode)
-    updated.question = agents.suggest(updated.card)
+    updated.question = use_next(updated, agents)
     updated.trace.append(Trace(role="runtime", action="audio_replay", status="ok"))
     return updated

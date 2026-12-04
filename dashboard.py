@@ -1,4 +1,6 @@
 import os
+from html import escape
+from time import perf_counter
 import secrets
 from urllib.parse import quote
 
@@ -60,12 +62,78 @@ def show_turns(state):
         st.text(turn["text"])
 
 
+def show_skill(sid, state):
+    if state["question"]:
+        st.caption("Sugerencia · " + state["question"])
+    skill = api("GET", f"/sessions/{sid}/skill")
+    if skill:
+        st.link_button(f"NENA § {skill['section']} · {skill['title']}", skill["source"])
+
+
+def play_local_voice(text):
+    # Speech goes to the browser's own local voice. Escape the transcript as text, never script.
+    st.iframe("""<!doctype html><meta charset="utf-8">
+    <button id="play">Escuchar testigo</button> <button id="stop">Interrumpir</button>
+    <output id="status" aria-live="polite"></output><div id="line" hidden>""" + escape(text) + """</div>
+    <script>
+    const status = document.getElementById("status");
+    document.getElementById("play").onclick = () => {
+      if (!("speechSynthesis" in window)) { status.textContent = "Voz no disponible"; return; }
+      const synth = window.speechSynthesis;
+      const voice = synth.getVoices().find(v => v.localService && v.lang.toLowerCase().startsWith("es"));
+      if (!voice) { status.textContent = "No hay voz local en castellano"; return; }
+      synth.cancel();
+      const answer = new SpeechSynthesisUtterance(document.getElementById("line").textContent);
+      answer.voice = voice;
+      answer.lang = voice.lang;
+      const start = performance.now();
+      answer.onstart = () => status.textContent = "Inicio de voz: " + Math.round(performance.now() - start) + " ms";
+      answer.onerror = event => {
+        if (!["canceled", "interrupted"].includes(event.error)) status.textContent = "No se pudo reproducir la voz";
+      };
+      synth.speak(answer);
+    };
+    document.getElementById("stop").onclick = () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      status.textContent = "Reproducción detenida";
+    };
+    window.addEventListener("pagehide", () => window.speechSynthesis?.cancel());
+    </script>""", height=55, alt="Reproductor de voz del testigo")
+
+
+def voice_turn(sid, state):
+    last_response = next((turn["text"] for turn in reversed(state["turns"]) if turn["role"] == "caller"), "")
+    if last_response:
+        play_local_voice(last_response)
+    if not api("GET", "/audio/capabilities")["enabled"]:
+        st.info("El micrófono requiere configurar STT local según el README.")
+        return
+    scope = (sid, state["version"])
+    recording = st.audio_input("Grabar pregunta", key=f"voice-{sid}-{state['version']}")
+    if st.button("Transcribir pregunta", disabled=recording is None):
+        started = perf_counter()
+        with st.spinner("Transcribiendo la pregunta…"):
+            segments = api("POST", "/audio/transcribe", params={"language":"es"}, content=recording.getvalue())
+        st.session_state.voice_draft = (scope, " ".join(seg["text"] for seg in segments),
+                                        perf_counter() - started)
+    draft = st.session_state.get("voice_draft")
+    if draft and draft[0] == scope:
+        st.caption(f"Transcripción · {draft[2]:.1f} s")
+        with st.form(f"voice-draft-{sid}-{state['version']}"):
+            question = st.text_area("Revisar pregunta", draft[1][:1000], max_chars=1000)
+            submitted = st.form_submit_button("Enviar pregunta al testigo")
+        if submitted and question.strip():
+            api("POST", f"/sessions/{sid}/turns", json={"version":state["version"],"text":question})
+            st.session_state.pop("voice_draft", None)
+            st.rerun()
+
+
 def select_scenario(key):
     return st.selectbox("Escenario", names, format_func=names.get, key=key)
 
 
 st.title("Emergency Call Harness")
-st.caption("Simulación educativa por texto · Casos ficticios")
+st.caption("Simulación educativa · Casos ficticios")
 names = {s["id"]: s["title"] for s in api("GET", "/scenarios")}
 with st.sidebar.expander("Acceso a mi registro"):
     st.caption("Guardá esta clave para recuperar tus llamadas después de cerrar el navegador.")
@@ -77,9 +145,10 @@ with st.sidebar.expander("Acceso a mi registro"):
                 st.error("La clave debe tener entre 32 y 128 caracteres válidos.")
             else:
                 st.session_state.workspace = recover.strip()
-                st.session_state.pop("sid", None)
+                for key in ("sid", "audio_id", "audio_file", "geo_result", "voice_draft"):
+                    st.session_state.pop(key, None)
                 st.rerun()
-page = st.sidebar.radio("Espacio", ["Operaciones", "Audio grabado", "Registro de incidentes", "Laboratorio"])
+page = st.sidebar.radio("Espacio", ["Operaciones", "Audio grabado", "Registro de incidentes", "Despacho simulado", "Laboratorio"])
 if page == "Audio grabado":
     st.header("Audio grabado")
     enabled = api("GET", "/audio/capabilities")["enabled"]
@@ -122,8 +191,73 @@ if page == "Audio grabado":
     with right:
         st.subheader("Carta de Llamada")
         st.caption("La extracción usa segmentos identificados como testigo.")
+        show_skill(aid, state)
         show_card(state)
         edit_card(aid, state)
+    st.stop()
+
+if page == "Despacho simulado":
+    st.header("Despacho simulado")
+    st.caption("La flota es ficticia. Las asignaciones forman parte del ejercicio local.")
+    sessions = api("GET", "/sessions")
+    if not sessions:
+        st.info("Iniciá una simulación o importá un audio para practicar.")
+        st.stop()
+    sid = st.selectbox("Incidente", [item["id"] for item in sessions], format_func=lambda value: value[:8])
+    state = api("GET", f"/sessions/{sid}")
+    result = api("GET", f"/cad/{sid}")
+    left, right = st.columns(2)
+    with left:
+        st.subheader("Ubicación del incidente")
+        entry = state["card"].get("incident_place") or {}
+        st.text(entry.get("value") or "Pendiente")
+        if entry.get("source") == "operator" and entry.get("value"):
+            st.caption("Confirmada por el operador")
+        places = api("GET", "/cad/places")
+        place = st.selectbox("Dirección pública de prueba", places, format_func=places.get)
+        key = (sid, state["version"], place)
+        if st.button("Buscar en Georef"):
+            query = api("POST", f"/cad/{sid}/georef", json={"version":state["version"],"place":place})
+            st.session_state.geo_result = (key, query)
+        saved = st.session_state.get("geo_result")
+        if saved and saved[0] == key:
+            query = saved[1]
+            candidates = query["candidates"]
+            if not candidates:
+                st.info("Georef no devolvió candidatos para esta dirección.")
+            else:
+                index = st.selectbox("Candidato de Georef", range(len(candidates)),
+                                     format_func=lambda i: candidates[i]["label"])
+                candidate = candidates[index]
+                if candidate["latitude"] is not None and candidate["longitude"] is not None:
+                    st.caption(f"{candidate['latitude']:.5f}, {candidate['longitude']:.5f}")
+                if st.button("Confirmar candidato"):
+                    api("POST", f"/cad/{sid}/location",
+                        json={"version":state["version"],"query_id":query["id"],"index":index})
+                    st.rerun()
+        with st.expander("Revisar carta o confirmar ubicación manualmente"):
+            show_card(state)
+            edit_card(sid, state)
+    with right:
+        st.subheader("Flota del ejercicio")
+        for unit in result["fleet"]:
+            availability = "Disponible" if unit["available"] else "Ocupada"
+            st.text(f"{unit['id']} · {availability}")
+        kind = st.selectbox("Tipo de unidad ficticia", ["ambulancia", "bomberos", "patrulla"])
+        if st.button("Proponer asignación", disabled=not (entry.get("value") and entry.get("source") == "operator")):
+            api("POST", f"/cad/{sid}/plans", json={"version":state["version"],"kind":kind})
+            st.rerun()
+        st.subheader("Planes")
+        labels = {"proposed":"Propuesto", "approved":"Aprobado", "released":"Liberado", "rejected":"Rechazado"}
+        actions = {"proposed":[("approve", "Aprobar asignación"), ("reject", "Rechazar")],
+                   "approved":[("release", "Liberar recurso")]}
+        for plan in result["plans"]:
+            st.text(f"{plan['unit']} · {labels[plan['status']]} · {plan['location']}")
+            for action, label in actions.get(plan["status"], []):
+                stale = action == "approve" and plan["session_version"] != state["version"]
+                if st.button(label, key=f"{plan['id']}-{action}", disabled=stale):
+                    api("POST", f"/cad/{sid}/plans/{plan['id']}", json={"action":action})
+                    st.rerun()
     st.stop()
 
 if page == "Laboratorio":
@@ -201,14 +335,17 @@ left, right = st.columns([1.15, 1])
 with left:
     st.subheader("Conversación")
     show_turns(state)
-    if state["question"]:
-        st.caption("Pregunta sugerida · " + state["question"])
-    with st.form("ask_"+sid+"_"+str(state["version"])):
-        question = st.text_input("Preguntale al testigo", max_chars=1000)
-        submit = st.form_submit_button("Preguntar")
-    if submit and question.strip():
-        api("POST", f"/sessions/{sid}/turns", json={"version": state["version"], "text": question})
-        st.rerun()
+    show_skill(sid, state)
+    channel = st.radio("Entrada del operador", ["Texto", "Micrófono"], horizontal=True)
+    if channel == "Micrófono":
+        voice_turn(sid, state)
+    else:
+        with st.form("ask_"+sid+"_"+str(state["version"])):
+            question = st.text_input("Preguntale al testigo", max_chars=1000)
+            submit = st.form_submit_button("Preguntar")
+        if submit and question.strip():
+            api("POST", f"/sessions/{sid}/turns", json={"version": state["version"], "text": question})
+            st.rerun()
 with right:
     st.subheader("Carta de Llamada")
     show_card(state)

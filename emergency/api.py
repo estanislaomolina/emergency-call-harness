@@ -10,11 +10,13 @@ from .agents import Agents, ProviderError
 from .audio_api import routes as audio_routes
 from .contracts import FieldName, Model, Session
 from .evaluate import run
+from .dispatch_api import routes as dispatch_routes
 from .runtime import advance, correct
 from .scenarios import catalog
 from .storage import Conflict, Store
 
 app = FastAPI(title="Emergency Call Harness", version="0.1.0")
+from .skills import use_next, selected_skill
 
 
 @lru_cache
@@ -62,7 +64,7 @@ def checked(key, sid, version):
 @app.exception_handler(Conflict)
 def conflict_handler(request, exc):
     from fastapi.responses import JSONResponse
-    return JSONResponse({"detail": "Otra operación actualizó la sesión."}, status_code=409)
+    return JSONResponse({"detail": str(exc) or "Otra operación actualizó la sesión."}, status_code=409)
 
 
 @app.exception_handler(ProviderError)
@@ -120,8 +122,13 @@ def turn(sid: str, body: Question, key=Depends(workspace)):
 def correction(sid: str, body: Correction, key=Depends(workspace)):
     session = checked(key, sid, body.version)
     updated = correct(session, body.field, body.value)
-    updated.question = Agents(updated.provider, updated.trace).suggest(updated.card)
+    updated.question = use_next(updated, Agents(updated.provider, updated.trace))
     return store().save(key, sid, body.version, updated)
+
+
+@app.get("/sessions/{sid}/skill")
+def skill(sid: str, key=Depends(workspace)):
+    return selected_skill(get_session(key, sid))
 
 
 @app.get("/lab/{scenario}")
@@ -132,3 +139,5 @@ def lab(scenario: str):
 
 
 app.include_router(audio_routes(workspace, store, checked))
+
+app.include_router(dispatch_routes(workspace, store, checked, get_session))
