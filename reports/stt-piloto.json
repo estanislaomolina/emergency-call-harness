@@ -1,0 +1,26 @@
+[
+  {
+    "id": "espagnol_1.1",
+    "segments": 24,
+    "elapsed_seconds": 16.46,
+    "errors": 152,
+    "reference_words": 174,
+    "wer": 0.8736
+  },
+  {
+    "id": "espagnol_1.2",
+    "segments": 6,
+    "elapsed_seconds": 4.24,
+    "errors": 52,
+    "reference_words": 58,
+    "wer": 0.8966
+  },
+  {
+    "id": "espagnol_1.3",
+    "segments": 3,
+    "elapsed_seconds": 17.27,
+    "errors": 37,
+    "reference_words": 43,
+    "wer": 0.8605
+  }
+]

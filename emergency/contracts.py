@@ -1,7 +1,7 @@
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class Model(BaseModel):
@@ -26,7 +26,7 @@ LABELS = {
 
 
 class Turn(Model):
-    role: Literal["caller", "operator"]
+    role: Literal["caller", "operator", "unknown"]
     text: str = Field(min_length=1, max_length=1400)
 
 
@@ -62,6 +62,21 @@ class Trace(Model):
     estimated_usd: float | None = None
 
 
+class Segment(Model):
+    id: int = Field(ge=1)
+    start_ms: int = Field(ge=0)
+    end_ms: int = Field(gt=0, le=120_000)
+    text: str = Field(min_length=1, max_length=1400, pattern=r"\S")
+    speaker: Literal["caller", "operator", "unknown"] = "unknown"
+    revision: int = Field(1, ge=1)
+
+    @model_validator(mode="after")
+    def valid_span(self):
+        if self.end_ms <= self.start_ms:
+            raise ValueError("El final debe ser posterior al inicio.")
+        return self
+
+
 class Session(Model):
     scenario: str
     mode: Literal["guarded", "verified"]
@@ -71,6 +86,7 @@ class Session(Model):
     card: dict[FieldName, Entry] = Field(default_factory=dict)
     trace: list[Trace] = Field(default_factory=list)
     question: str = ""
+    audio_segments: list[Segment] = Field(default_factory=list)
 
 
 class Fact(Model):

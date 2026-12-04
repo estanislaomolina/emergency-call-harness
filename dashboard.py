@@ -34,12 +34,28 @@ def show_card(state):
         if entry and entry["source"] == "operator":
             st.caption("Revisado por el operador")
         elif entry:
-            st.caption(f"Turno {entry['turn']} · {entry['quote']}")
+            segment_list = state.get("audio_segments", [])
+            if segment_list and entry["turn"]:
+                segment = segment_list[entry["turn"] - 1]
+                st.caption(f"Segmento {segment['id']} · {segment['start_ms']/1000:.1f}–{segment['end_ms']/1000:.1f} s · {entry['quote']}")
+            else:
+                st.caption(f"Turno {entry['turn']} · {entry['quote']}")
+
+
+def edit_card(sid, state):
+    with st.expander("Confirmar o corregir un dato"):
+        field = st.selectbox("Campo", list(LABELS), format_func=LABELS.get)
+        entry = state["card"].get(field) or {}
+        with st.form("edit_"+sid+"_"+field+"_"+str(state["version"])):
+            value = st.text_input("Valor revisado (vacío si es desconocido)", entry.get("value") or "", max_chars=250)
+            if st.form_submit_button("Guardar revisión humana"):
+                api("POST", f"/sessions/{sid}/corrections", json={"version": state["version"], "field": field, "value": value})
+                st.rerun()
 
 
 def show_turns(state):
     for i, turn in enumerate(state["turns"], 1):
-        role = "Operador" if turn["role"] == "operator" else "Testigo"
+        role = {"operator":"Operador", "caller":"Testigo", "unknown":"Sin identificar"}[turn["role"]]
         st.caption(f"{i} · {role}")
         st.text(turn["text"])
 
@@ -63,7 +79,53 @@ with st.sidebar.expander("Acceso a mi registro"):
                 st.session_state.workspace = recover.strip()
                 st.session_state.pop("sid", None)
                 st.rerun()
-page = st.sidebar.radio("Espacio", ["Operaciones", "Registro de incidentes", "Laboratorio"])
+page = st.sidebar.radio("Espacio", ["Operaciones", "Audio grabado", "Registro de incidentes", "Laboratorio"])
+if page == "Audio grabado":
+    st.header("Audio grabado")
+    enabled = api("GET", "/audio/capabilities")["enabled"]
+    if not enabled:
+        st.info("Configurá las herramientas de transcripción local según el README.")
+    upload = st.file_uploader("Grabación de hasta dos minutos", type=["wav", "mp3", "m4a", "ogg", "flac"])
+    languages = {"auto":"Automático", "es":"Castellano", "fr":"Francés", "en":"Inglés"}
+    language = st.selectbox("Idioma sugerido", languages, format_func=languages.get)
+    if st.button("Transcribir e iniciar revisión", disabled=not enabled or upload is None):
+        if upload.size > 8 * 1024 * 1024:
+            st.error("El audio excede 8 MiB.")
+        else:
+            data = upload.getvalue()
+            with st.spinner("Transcribiendo en esta computadora…"):
+                segments = api("POST", "/audio/transcribe", params={"language": language}, content=data)
+                response = api("POST", "/audio/sessions", json={"segments": segments})
+            st.session_state.audio_id = response["id"]
+            st.session_state.audio_file = (data, upload.type)
+    if "audio_id" not in st.session_state:
+        st.stop()
+    aid = st.session_state.audio_id
+    state = api("GET", f"/sessions/{aid}")
+    left, right = st.columns(2)
+    with left:
+        segments = {segment["id"]: segment for segment in state["audio_segments"]}
+        chosen = st.selectbox("Segmento de la grabación", segments, format_func=lambda i:
+            f"{i} · {segments[i]['start_ms']/1000:.1f} s · {segments[i]['text'][:55]}")
+        segment = segments[chosen]
+        data, audio_type = st.session_state.audio_file
+        st.audio(data, format=audio_type or "audio/wav", start_time=segment["start_ms"] // 1000)
+        roles = {"unknown":"Sin identificar", "caller":"Testigo", "operator":"Operador"}
+        with st.form(f"segment-{aid}-{chosen}-{state['version']}"):
+            role = st.radio("Quién habla", list(roles), index=list(roles).index(segment["speaker"]),
+                            format_func=roles.get, horizontal=True)
+            content = st.text_area("Texto del segmento", segment["text"], max_chars=1400)
+            if st.form_submit_button("Guardar revisión del segmento") and content.strip():
+                api("POST", f"/audio/sessions/{aid}/segments/{chosen}",
+                    json={"speaker":role, "text":content, "version":state["version"]})
+                st.rerun()
+    with right:
+        st.subheader("Carta de Llamada")
+        st.caption("La extracción usa segmentos identificados como testigo.")
+        show_card(state)
+        edit_card(aid, state)
+    st.stop()
+
 if page == "Laboratorio":
     st.header("Laboratorio de evaluación")
     scenario = select_scenario("evaluation_scenario")
@@ -150,13 +212,6 @@ with left:
 with right:
     st.subheader("Carta de Llamada")
     show_card(state)
-    with st.expander("Confirmar o corregir un dato"):
-        field = st.selectbox("Campo", list(LABELS), format_func=LABELS.get)
-        entry = state["card"].get(field) or {}
-        with st.form("edit_"+sid+"_"+field+"_"+str(state["version"])):
-            value = st.text_input("Valor revisado (vacío si es desconocido)", entry.get("value") or "", max_chars=250)
-            if st.form_submit_button("Guardar revisión humana"):
-                api("POST", f"/sessions/{sid}/corrections", json={"version": state["version"], "field": field, "value": value})
-                st.rerun()
+    edit_card(sid, state)
 with st.expander("Inspeccionar traza de ejecución"):
     st.json(state["trace"])

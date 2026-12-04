@@ -7,6 +7,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import Field
 
 from .agents import Agents, ProviderError
+from .audio_api import routes as audio_routes
 from .contracts import FieldName, Model, Session
 from .evaluate import run
 from .runtime import advance, correct
@@ -106,6 +107,8 @@ def read(sid: str, revision: int | None = None, key=Depends(workspace)):
 @app.post("/sessions/{sid}/turns")
 def turn(sid: str, body: Question, key=Depends(workspace)):
     session = checked(key, sid, body.version)
+    if session.audio_segments:
+        raise HTTPException(422, "Esta sesión se edita por segmentos de audio.")
     if len(session.turns) >= 59:
         raise HTTPException(422, "La sesión alcanzó el límite de turnos.")
     reply = Agents(session.provider, session.trace).reply(catalog()[session.scenario].witness, session.turns, body.text)
@@ -126,3 +129,6 @@ def lab(scenario: str):
     if scenario not in catalog():
         raise HTTPException(404, "Escenario desconocido.")
     return run(ids=[scenario])
+
+
+app.include_router(audio_routes(workspace, store, checked))

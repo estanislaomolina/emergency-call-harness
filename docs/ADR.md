@@ -12,11 +12,11 @@ Se descartó escribir desde la salida libre del modelo porque impide atribuir y 
 
 ## ADR-002 · Audio derivado a eventos de conversación
 
-**Estado:** propuesta. Motor STT pendiente de piloto.
+**Estado:** implementado para grabaciones locales con whisper.cpp y revisión manual. La captura de parciales, diarización y Docker con STT quedan pendientes. [Piloto](../reports/stt-piloto.md).
 
 Conservar el ingreso por texto y añadir un adaptador local de STT. Cada segmento tendrá un ID, inicio y fin en milisegundos, texto, revisión, origen y hablante cuando pueda determinarse. Los parciales pertenecen a la vista de captura. Las propuestas con efectos persistentes sólo se basan en segmentos finalizados. Ante una revisión, invalidar propuestas dependientes y volver a evaluarlas con evidencia actualizada.
 
-Procesar primero grabaciones. Un candidato es un adaptador a [Whisper](https://github.com/openai/whisper) ejecutado como proceso separado para elegir su entorno y medir rendimiento sin cambiar el entorno Python del harness. Se priorizan inferencia local, marcas de tiempo y medición por idioma. Los hablantes inciertos quedan explícitos hasta revisión. Ningún audio ni transcripción sensible se incluye en Git ni se envía a modelos externos.
+Procesar primero grabaciones. Se eligió [whisper.cpp](https://github.com/ggml-org/whisper.cpp) como proceso separado para medir rendimiento en CPU sin cambiar el entorno Python del harness. Se priorizan inferencia local, marcas de tiempo y medición por idioma. Los hablantes inciertos quedan explícitos hasta revisión. Ningún audio ni transcripción sensible se incluye en Git ni se envía a modelos externos.
 
 ## ADR-003 · Consultas geográficas de sólo lectura y CAD simulado
 

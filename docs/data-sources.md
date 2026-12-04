@@ -13,7 +13,7 @@ Para admitir un clip, registrar ID, enlace y revisión de origen, tipo de grabac
 
 ## Prueba de acceso y decodificación
 
-El 2026-12-04 descargamos en memoria tres MP3 consentidos de Multilingual Emergency Calls. FFmpeg decodificó los tres a PCM mono de 16 kHz con señal no vacía. Se verificó que cada registro incluye una transcripción manual. La prueba no incluyó escucha, valoración de ruido ni ejecución de STT.
+El 2026-12-04 descargamos en memoria tres MP3 consentidos de Multilingual Emergency Calls. FFmpeg decodificó los tres a PCM mono de 16 kHz con señal no vacía. Se verificó que cada registro incluye una transcripción manual. La prueba inicial comprobó la decodificación. El [piloto de STT](../reports/stt-piloto.md) posterior midió la diferencia con la referencia manual.
 
 | ID | Duración medida | SHA-256 |
 |---|---:|---|

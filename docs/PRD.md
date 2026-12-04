@@ -11,6 +11,7 @@ El operador de una simulación debe decidir qué información puede registrar cu
 - Simulación de testigos por texto, Carta de Llamada con citas, historial y correcciones protegidas por el harness.
 - API FastAPI, panel Streamlit, versiones en SQLite y laboratorio que reproduce los mismos turnos en tres configuraciones.
 - 13 escenarios sintéticos, 11 pruebas automatizadas y recorrido de navegador verificado. Evaluación con un modelo local y reglas locales documentada en el [informe](../reports/README.md).
+- Ingreso de audio grabado local con STT, revisión por segmento y evidencia temporal. [Resultados del piloto](../reports/stt-piloto.md).
 - Configuración Compose validada. La prueba integral del contenedor sigue pendiente. La VM usada en el intento anterior no pudo resolver los dominios de Ubuntu.
 
 ## Experiencia y criterios de aceptación

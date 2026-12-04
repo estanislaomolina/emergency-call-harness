@@ -37,6 +37,14 @@ El panel usa `ECH_BACKEND` para localizar la API. Su valor predeterminado es `ht
 4. Abrir **Registro de incidentes**, seleccionar la llamada y recorrer las revisiones.
 5. En **Laboratorio**, reproducir **Ubicaciones en una misma frase**. Comparar el estado esperado y el obtenido. Revisar también los fallos deliberados. Las divergencias son parte del experimento.
 
+## Audio grabado
+
+Configurar en el backend `ECH_FFMPEG`, `ECH_WHISPER_CLI` y `ECH_WHISPER_MODEL` con rutas a los ejecutables de FFmpeg y [whisper.cpp](https://github.com/ggml-org/whisper.cpp), y a un modelo multilingüe. Reiniciar el backend y abrir **Audio grabado**. La integración se verificó en ejecución local. La imagen Docker base arranca sin STT.
+
+Importar una grabación de hasta 8 MiB y 120 segundos. El transcriptor local produce segmentos con marcas de tiempo. El operador escucha desde el segmento seleccionado, identifica al hablante y puede corregir el texto. La Carta de Llamada se recompone con el extractor por reglas a partir de los segmentos identificados como testigo. Las correcciones humanas de la carta se conservan. El historial guarda las versiones de transcripción y la carta en SQLite. La grabación queda disponible para reproducción en la sesión activa del navegador.
+
+El audio temporal se procesa en el equipo. Para repetir la medición de los tres casos consentidos, ejecutar `python -m scripts.audio_pilot --output reports/local/stt-piloto.json`. El [informe de STT](reports/stt-piloto.md) documenta el modelo y la métrica.
+
 ## Componentes y permisos
 
 | Componente | Entradas y operaciones |
