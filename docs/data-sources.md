@@ -1,0 +1,22 @@
+# Fuentes candidatas para el corpus de audio
+
+Revisión documental: 2026-12-04. La ficha de origen acompaña a cada muestra. El repo conserva referencias, anotaciones permitidas y resultados reproducibles. Las grabaciones originales quedan fuera del control de versiones.
+
+| Fuente | Qué podemos afirmar | Uso previsto |
+|---|---|---|
+| [Multilingual Emergency Calls](https://huggingface.co/datasets/SoumiaDermouche/multilingual-emergency-calls) | 77 llamadas escenificadas con consentimiento de distribución y ficha Etalab 2.0. Incluye MP3, transcripción manual y traducción. Hay 17 llamadas con testigo en castellano. El operador habla francés. El catálogo muestra duraciones de 14,6 a 72,4 segundos. | Candidato principal para el piloto de STT. Evaluar el idioma original de cada hablante y atribuir la fuente. |
+| [ASAPS · NIST](https://asapsdata.nist.gov/) | Incidentes escenificados con grabaciones y flujos relacionados. NIST documenta consentimiento para investigación y un proceso de acceso con token temporal. | Candidato para estudiar la relación entre audio y registros CAD. Confirmar acceso efectivo y condiciones antes de incorporar muestras. |
+| [911 Recordings · Kaggle](https://www.kaggle.com/datasets/louisteitelbaum/911-recordings) y [911 Project](https://github.com/n8maxey/911project) | Candidatos para grabaciones de llamadas espontáneas. El repositorio documenta audios truncados y material censurado. Todavía falta confirmar origen y permisos por grabación, además del posible solapamiento entre colecciones. | Inspeccionar una muestra sólo cuando esté confirmada la autorización de uso prevista. Deduplicar por origen y hash. Evitar pasajes identificables en entregables. |
+| [NENA · estándares](https://www.nena.org/page/standards) | Referencias públicas para el procesamiento de llamadas. | Fuente de las skills, con versión y sección. No es un corpus de audio. |
+
+Para admitir un clip, registrar ID, enlace y revisión de origen, tipo de grabación, condiciones de uso y atribución, idioma por hablante, duración medida, hash y etiqueta de calidad. El piloto comprobará apertura del archivo, legibilidad del audio y correspondencia con la transcripción de referencia. Las duraciones del catálogo corresponden a metadatos publicados.
+
+## Prueba de acceso y decodificación
+
+El 2026-12-04 descargamos en memoria tres MP3 consentidos de Multilingual Emergency Calls. FFmpeg decodificó los tres a PCM mono de 16 kHz con señal no vacía. Se verificó que cada registro incluye una transcripción manual. La prueba no incluyó escucha, valoración de ruido ni ejecución de STT.
+
+| ID | Duración medida | SHA-256 |
+|---|---:|---|
+| espagnol_1.1 | 54,37 s | `1f75207448de4b7632a0973fc895b5bbb367c5526f21f32cae8f72f71b26be94` |
+| espagnol_1.2 | 20,31 s | `8f8d39a01954a836e59096211ee90f1868e8074e51a3940084546e0bc85037f6` |
+| espagnol_1.3 | 15,56 s | `49578725dddb9d73ff5193224ae52cc01d8fc0b4090d43784c3fa3321e1c4eb4` |

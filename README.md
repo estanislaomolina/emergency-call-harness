@@ -2,6 +2,12 @@
 
 Aplicación educativa para entrevistar a un testigo ficticio y observar cómo cambia una Carta de Llamada. El operador puede hacer preguntas, inspeccionar las citas del extractor, corregir un campo y consultar versiones anteriores. El laboratorio compara tres configuraciones sobre transcripciones idénticas. Todos los casos distribuidos son sintéticos. El sistema no está destinado a la atención real de emergencias.
 
+## Documentación del proyecto
+
+- [PRD y alcance tras la devolución docente](docs/PRD.md)
+- [Decisiones de arquitectura](docs/ADR.md)
+- [Fuentes de audio y estado de verificación](docs/data-sources.md)
+
 ## Ejecutar con Docker
 
 Desde la carpeta del repositorio:
