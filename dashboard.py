@@ -70,43 +70,83 @@ def show_skill(sid, state):
         st.link_button(f"NENA § {skill['section']} · {skill['title']}", skill["source"])
 
 
-def play_local_voice(text):
+def play_local_voice(text, mic_enabled):
     # Speech goes to the browser's own local voice. Escape the transcript as text, never script.
     st.iframe("""<!doctype html><meta charset="utf-8">
     <button id="play">Escuchar testigo</button> <button id="stop">Interrumpir</button>
+    <button id="barge" """ + ("" if mic_enabled else "hidden") + """>Interrumpir y grabar</button>
     <output id="status" aria-live="polite"></output><div id="line" hidden>""" + escape(text) + """</div>
     <script>
     const status = document.getElementById("status");
+    let generation = 0;
+    function interrupt(message) {
+      generation += 1;
+      window.speechSynthesis?.cancel();
+      status.textContent = message;
+    }
+    function recordButton() {
+      return window.parent.document.querySelector('[data-testid="stAudioInput"] button[aria-label="Record"]');
+    }
+    function onRecord(event) {
+      const record = recordButton();
+      if (record && record.contains(event.target)) {
+        interrupt("Reproducción detenida · grabando");
+      }
+    }
+    const parentDocument = window.parent.document;
+    parentDocument.addEventListener("click", onRecord, true);
+    document.getElementById("barge").onclick = () => {
+      interrupt("Reproducción detenida");
+      const record = recordButton();
+      if (record && !record.disabled) {
+        record.click();
+      } else {
+        status.textContent = "Micrófono no disponible";
+      }
+    };
     document.getElementById("play").onclick = () => {
+      if (parentDocument.querySelector('[data-testid="stAudioInput"] button[aria-label="Stop recording"]')) {
+        status.textContent = "Detené la grabación antes de reproducir";
+        return;
+      }
       if (!("speechSynthesis" in window)) { status.textContent = "Voz no disponible"; return; }
       const synth = window.speechSynthesis;
       const voice = synth.getVoices().find(v => v.localService && v.lang.toLowerCase().startsWith("es"));
       if (!voice) { status.textContent = "No hay voz local en castellano"; return; }
-      synth.cancel();
+      interrupt("");
+      const current = generation;
       const answer = new SpeechSynthesisUtterance(document.getElementById("line").textContent);
       answer.voice = voice;
       answer.lang = voice.lang;
       const start = performance.now();
-      answer.onstart = () => status.textContent = "Inicio de voz: " + Math.round(performance.now() - start) + " ms";
+      answer.onstart = () => {
+        if (current === generation) status.textContent = "Inicio de voz: " + Math.round(performance.now() - start) + " ms";
+      };
       answer.onerror = event => {
-        if (!["canceled", "interrupted"].includes(event.error)) status.textContent = "No se pudo reproducir la voz";
+        if (current === generation && !["canceled", "interrupted"].includes(event.error)) {
+          status.textContent = "No se pudo reproducir la voz";
+        }
       };
       synth.speak(answer);
     };
-    document.getElementById("stop").onclick = () => {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      status.textContent = "Reproducción detenida";
-    };
-    window.addEventListener("pagehide", () => window.speechSynthesis?.cancel());
+    document.getElementById("stop").onclick = () => interrupt("Reproducción detenida");
+    window.addEventListener("pagehide", () => {
+      parentDocument.removeEventListener("click", onRecord, true);
+      window.speechSynthesis?.cancel();
+    });
     </script>""", height=55, alt="Reproductor de voz del testigo")
 
 
 def voice_turn(sid, state):
     last_response = next((turn["text"] for turn in reversed(state["turns"]) if turn["role"] == "caller"), "")
+    enabled = api("GET", "/audio/capabilities")["enabled"]
     if last_response:
-        play_local_voice(last_response)
-    if not api("GET", "/audio/capabilities")["enabled"]:
+        play_local_voice(last_response, enabled and len(state["turns"]) < 59)
+    if not enabled:
         st.info("El micrófono requiere configurar STT local según el README.")
+        return
+    if len(state["turns"]) >= 59:
+        st.info("La sesión alcanzó el límite de turnos.")
         return
     scope = (sid, state["version"])
     recording = st.audio_input("Grabar pregunta", key=f"voice-{sid}-{state['version']}")

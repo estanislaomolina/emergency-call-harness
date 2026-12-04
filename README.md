@@ -53,7 +53,7 @@ La propuesta elige una unidad libre del tipo seleccionado por el operador. Sólo
 
 Las sugerencias de recepción muestran el nodo educativo activo, su sección de referencia y su versión en la traza. Las adaptaciones cubren identificación del incidente, aclaración y confirmación de ubicación, y revisión de audio con hablante incierto. El asistente con modelo sólo recibe el paso aplicable en esas ramas. [Decisiones de arquitectura](docs/ADR.md)
 
-En **Operaciones**, la entrada **Micrófono** permite grabar, transcribir localmente y revisar la pregunta antes de enviarla al testigo. El botón **Escuchar testigo** usa una voz en castellano instalada en el navegador o sistema y habilita **Interrumpir** durante la reproducción. Si no hay una voz local disponible, la respuesta queda visible como texto. El flujo es por turnos. La interrupción detiene la lectura del turno generado.
+En **Operaciones**, la entrada **Micrófono** permite grabar, transcribir localmente y revisar la pregunta antes de enviarla al testigo. El botón **Escuchar testigo** usa una voz en castellano instalada en el navegador o sistema y habilita **Interrumpir** durante la reproducción. Si no hay una voz local disponible, la respuesta queda visible como texto. **Interrumpir y grabar** detiene la lectura activa y abre el micrófono en una sola acción. Los eventos tardíos del lector se descartan. El flujo conserva la revisión de la transcripción y trabaja por turnos; no cancela la inferencia del modelo. Con Playwright y el STT habilitado, verificar el flujo de navegador con `python -m scripts.check_ui --voice --url http://localhost:8872`.
 
 ## Componentes y permisos
 

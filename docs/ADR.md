@@ -36,7 +36,7 @@ Cargar el documento entero dificulta saber qué sección intervino. Una búsqued
 
 ## ADR-005 · Voz interactiva sobre la misma sesión
 
-**Estado:** implementada la interacción por turnos. El operador puede interrumpir la reproducción local. La captura simultánea y la cancelación de inferencia quedan pendientes.
+**Estado:** implementada la interacción por turnos. El operador puede interrumpir la reproducción local e iniciar el micrófono en una sola acción. El lector descarta eventos de la generación cancelada. La detección automática de habla durante la reproducción y la cancelación de inferencia quedan pendientes.
 
 La UI captura audio y reproduce la voz del testigo ficticio sobre el mismo estado de conversación. Primero implementar turnos de micrófono. Para interrupciones, asociar el audio saliente y sus operaciones a un ID de generación. Cancelar la reproducción activa y descartar resultados tardíos de esa generación. Registrar tiempo al primer audio y eventos de cancelación en pruebas por separado.
 

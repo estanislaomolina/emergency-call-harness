@@ -20,3 +20,7 @@ El 2026-12-04 descargamos en memoria tres MP3 consentidos de Multilingual Emerge
 | espagnol_1.1 | 54,37 s | `1f75207448de4b7632a0973fc895b5bbb367c5526f21f32cae8f72f71b26be94` |
 | espagnol_1.2 | 20,31 s | `8f8d39a01954a836e59096211ee90f1868e8074e51a3940084546e0bc85037f6` |
 | espagnol_1.3 | 15,56 s | `49578725dddb9d73ff5193224ae52cc01d8fc0b4090d43784c3fa3321e1c4eb4` |
+
+## Verificación de permisos de llamadas espontáneas
+
+La [API pública de Kaggle](https://www.kaggle.com/api/v1/datasets/view/louisteitelbaum/911-recordings) devuelve `licenseName: Unknown` para 911 Recordings. La [API de GitHub](https://api.github.com/repos/n8maxey/911project) devuelve `license: null` para el repositorio espejo. Estas consultas no establecen condiciones documentadas de uso para los audios originales. No se incorporaron audios de esas colecciones. El piloto conserva la fuente escenificada consentida y sus métricas.
