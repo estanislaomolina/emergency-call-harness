@@ -156,7 +156,8 @@ def triage_state(sid: str, key=Depends(workspace)):
     session = get_session(key, sid)
     return {"applies": triage.involved(session), "recommendation": triage.recommend(session),
             "signs": {sign.value: entry.model_dump() for sign, entry in session.triage_signs.items()},
-            "confirmed": session.triage_category.value if session.triage_category else None}
+            "confirmed": session.triage_category.value if session.triage_category else None,
+            "needs_review": triage.needs_review(session), "changes": triage.changes_since_choice(session)}
 
 
 @app.post("/sessions/{sid}/triage")

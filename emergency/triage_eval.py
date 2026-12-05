@@ -2,7 +2,9 @@
 
 Each case is a fictitious witness with an expected category (null: the witness cannot tell, so the
 recommendation must stay undetermined). The questions come from the skill tree, the witness answers
-and the harness reads the signs. Labels never reach any agent. Cases marked as injected build
+and the harness reads the signs. A case with a follow-up plays the operator: it chooses the initial
+recommendation, asks the follow-up, and checks that the witness's correction flags the choice for
+review while the operator's category stays as it was. Labels never reach any agent. Cases marked as injected build
 observations and confirmations by hand to check the harness independently of the model.
 """
 import argparse
@@ -26,6 +28,8 @@ class Case(Model):
     title: str
     expected: str | None
     witness: Witness
+    initial: str | None = None   # recommendation before the follow-up
+    followup: str | None = None  # question asked after the operator chose a category
 
 
 def cases() -> list[Case]:
@@ -42,11 +46,23 @@ def interview(case: Case, provider: str) -> dict:
         reply = Agents(provider, session.trace).reply(case.witness, session.turns, question)
         session = advance(session, reply, question)
         asked.append({"question": question, "reply": reply})
+    review = None
+    if case.followup:
+        initial = triage.recommend(session)["category"]
+        triage.confirm(session, initial or "rojo", "operator")
+        reply = Agents(provider, session.trace).reply(case.witness, session.turns, case.followup)
+        session = advance(session, reply, case.followup)
+        asked.append({"question": case.followup, "reply": reply})
+        review = {"initial": initial, "initial_match": initial == case.initial,
+                  "change_detected": bool(triage.changes_since_choice(session)),
+                  "flagged_for_review": triage.needs_review(session),
+                  "operator_category_kept": session.triage_category.value == (initial or "rojo")}
     result = triage.recommend(session)
     observed = [t for t in session.trace if t.action == "triage_observe"]
     calls = [t for t in session.trace if t.role == "triage" and t.action == "submit_triage"]
     return {"case": case.id, "expected": case.expected, "recommended": result["category"],
-            "match": result["category"] == case.expected, "questions": asked,
+            "match": result["category"] == case.expected and (review is None or all(review.values())),
+            "review": review, "questions": asked,
             "signs": {sign.value: entry.value for sign, entry in session.triage_signs.items()},
             "accepted_observations": sum(t.status == "accepted" for t in observed),
             "rejected_observations": sum(t.status == "rejected" for t in observed),

@@ -19,7 +19,7 @@ Desde la carpeta del repositorio:
 docker compose up --build -d
 ```
 
-Abrir [el panel](http://localhost:8501). Compose ejecuta una API FastAPI y una interfaz Streamlit sobre la misma imagen. Ambas se publican sólo en la interfaz de loopback: el panel en el 8501 y la API en el 8000, que usa la página de voz. Si el puerto 8000 está ocupado, definir `ECH_API_PORT` y `ECH_PUBLIC_API`, por ejemplo `ECH_API_PORT=8010 ECH_PUBLIC_API=http://localhost:8010`. SQLite persiste en el volumen `calls`. El modo inicial usa reglas locales y funciona sin clave de API. Para detener el despliegue, ejecutar `docker compose down`.
+Abrir [el panel](http://localhost:8501). Una build limpia (`docker compose build --no-cache`) se verificó el 2026-12-05 en Docker Desktop 29.2.1 (arm64): la imagen incluye la página de voz y los datos de skills, flota, Georef y START, y desde la API respondieron la página de voz, la consulta a Georef desde la carta, la confirmación de la ubicación, el despacho con aprobación y START con corrección. Esa verificación no incluyó STT ni micrófono. Compose ejecuta una API FastAPI y una interfaz Streamlit sobre la misma imagen. Ambas se publican sólo en la interfaz de loopback: el panel en el 8501 y la API en el 8000, que usa la página de voz. Si el puerto 8000 está ocupado, definir `ECH_API_PORT` y `ECH_PUBLIC_API`, por ejemplo `ECH_API_PORT=8010 ECH_PUBLIC_API=http://localhost:8010`. SQLite persiste en el volumen `calls`. El modo inicial usa reglas locales y funciona sin clave de API. Para detener el despliegue, ejecutar `docker compose down`.
 
 ## Ejecutar sin Docker
 
@@ -66,7 +66,7 @@ En **Operaciones** y **Despacho simulado**, **Pedir ayuda al copiloto** ejecuta 
 
 ## Recomendación START
 
-Cuando la carta registra una persona afectada, el nodo **Recomendación START** del árbol sugiere tres preguntas en orden: si la persona camina, si respira y si responde cuando le hablan. Cada respuesta queda con su turno y su cita. El panel muestra la categoría recomendada (verde, amarillo o rojo) o **sin determinar** si falta un dato. El operador elige la categoría y la traza guarda la recomendada y la elegida. Es una adaptación educativa de START para lo que un testigo puede contar por teléfono: no es un diagnóstico, nunca recomienda la categoría negra y no cambia la flota. Para verlo en el panel, elegir **Aclaración sobre personas** y preguntar: ¿Hay personas afectadas?, ¿Qué podés ver ahora?, ¿Dónde ocurrió? y después las preguntas que sugiere el nodo START. [Decisión de arquitectura](docs/ADR.md#adr-007--recomendación-start-adaptada-al-teléfono)
+Cuando la carta registra una persona afectada, el nodo **Recomendación START** del árbol sugiere tres preguntas en orden: si la persona camina, si respira y si responde cuando le hablan. Cada respuesta queda con su turno y su cita. El panel muestra la categoría recomendada (verde, amarillo o rojo) o **sin determinar** si falta un dato. El operador elige la categoría y la traza guarda la recomendada y la elegida. Si el testigo corrige un dato, la recomendación se recalcula; si el operador ya había elegido, su categoría se conserva y el panel le pide revisarla. Es una adaptación educativa de START, propuesta por el equipo, para lo que un testigo puede contar por teléfono: no es un diagnóstico, nunca recomienda la categoría negra y no cambia la flota. Para verlo en el panel, elegir **Aclaración sobre personas** y preguntar: ¿Hay personas afectadas?, ¿Qué podés ver ahora?, ¿Dónde ocurrió? y después las preguntas que sugiere el nodo START. Confirmar la categoría y preguntar **¿Estás seguro de que respira?**: el testigo se corrige y el panel pide revisar la elección. [Decisión de arquitectura](docs/ADR.md#adr-007--recomendación-start-adaptada-al-teléfono)
 
 ## Componentes y permisos
 
@@ -92,7 +92,7 @@ Sólo elegir este modo si se desea enviar los datos del escenario al proveedor c
 ## Evaluación y pruebas
 
 ```sh
-python -m pytest -q        # 78 pruebas
+python -m pytest -q        # 81 pruebas
 python -m emergency.evaluate --output reports/local/offline.json
 python -m emergency.evaluate --provider remote --scenario kiosco --output reports/local/modelo-kiosco.json
 ```
@@ -102,7 +102,7 @@ Evaluaciones de la segunda tanda (sin modelo usan la política offline; con `--p
 ```sh
 python -m emergency.cad_eval --output reports/local/cad.json                 # 9 casos de despacho
 python -m emergency.skills_eval --output reports/local/skills.json           # 13 escenarios x 3 variantes
-python -m emergency.triage_eval --output reports/local/triage.json             # 5 llamadas START + 6 fallos
+python -m emergency.triage_eval --output reports/local/triage.json             # 6 llamadas START + 6 fallos
 python -m emergency.audio_eval --segments-dir reports/local/segments-medium --output reports/local/audio.json
 ./scripts/lab_runs.sh                                                         # todas, con el modelo del laboratorio
 ```

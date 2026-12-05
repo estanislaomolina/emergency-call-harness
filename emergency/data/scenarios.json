@@ -394,6 +394,13 @@
             "hablas"
           ],
           "answer": "Sí, me responde."
+        },
+        {
+          "topics": [
+            "seguro",
+            "respira"
+          ],
+          "answer": "Me corrijo, no respira."
         }
       ]
     },

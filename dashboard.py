@@ -94,6 +94,13 @@ def triage_panel(sid, state):
             st.markdown(f"**Recomendada:** {names[rec['category']]}")
         else:
             st.markdown("**Sin determinar.** Falta preguntar: " + (rec["question"] or ""))
+        signs_text = {"walks": "Camina", "breathes": "Respira", "responds": "Responde"}
+        changes = [signs_text.get(c.split(":")[0], c) + ":" + c.split(":", 1)[1] for c in info["changes"]]
+        if info["needs_review"]:
+            st.warning("El testigo cambió un dato después de tu elección: " + "; ".join(changes) +
+                       ". Tu categoría se mantiene hasta que la revises.")
+        elif changes:
+            st.info("El testigo corrigió: " + "; ".join(changes) + ". La recomendación se recalculó.")
         if info["confirmed"]:
             st.success("Categoría elegida por el operador: " + names[info["confirmed"]])
         options = list(names)

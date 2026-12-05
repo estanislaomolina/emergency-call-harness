@@ -56,13 +56,53 @@ def test_start_node_only_when_someone_is_affected():
     assert skills.select(session).id == "verify"
 
 
-def test_observations_are_skipped_once_the_recommendation_is_complete():
+def interview(*replies):
     session = advance(Session(scenario="t", provider="offline", mode="guarded"),
-                      "Hubo un choque. Veo una persona afectada.")
-    session = advance(session, "Sí, puede caminar.", "¿Puede caminar?")
-    assert triage.recommend(session)["category"] == "verde"
-    session = advance(session, "No puede caminar.", "¿Y ahora?")
-    assert session.triage_signs[Sign.walks].value == "si"
+                      "Hubo un choque. El choque ocurrió en Los Tilos 142. Veo una persona afectada.")
+    for reply in replies:
+        session = advance(session, reply, "¿Y la persona?")
+    return session
+
+
+def test_correction_before_the_operator_chooses_updates_the_recommendation():
+    session = interview("Sí, puede caminar.")
+    assert triage.recommend(session)["category"] == "verde" and not triage.pending(session)
+    session = interview("Sí, puede caminar.", "Me corrijo, no puede caminar.")
+    assert session.triage_signs[Sign.walks].value == "no"
+    assert [t.detail for t in session.trace if t.action == "triage_change"] == ["walks: si -> no (turno 3 -> 5)"]
+    assert triage.recommend(session)["category"] is None
+    assert session.question == triage.QUESTIONS[Sign.breathes]
+
+
+def test_correction_after_the_operator_chooses_asks_for_review_and_keeps_the_choice():
+    session = interview("No puede caminar.", "Sí, respira.", "Sí, me responde.")
+    assert triage.recommend(session)["category"] == "amarillo"
+    assert triage.confirm(session, "amarillo", "operator") is None
+    assert not triage.pending(session)
+    session = advance(session, "Me corrijo, no respira.", "¿Seguro que respira?")
+    assert session.triage_category.value == "amarillo"
+    assert triage.needs_review(session) and triage.recommend(session)["category"] == "rojo"
+    assert skills.selected_skill(session)["id"] == "start"
+    assert "Revisá la categoría" in session.question and "«amarillo»" in session.question
+    triage.confirm(session, "rojo", "operator")
+    assert not triage.needs_review(session)
+    assert session.trace[-1].detail == "recomendada=rojo elegida=rojo"
+
+
+def test_a_reread_of_an_older_turn_does_not_undo_a_correction():
+    session = interview("Sí, respira.", "Me corrijo, no respira.")
+    triage.apply(session, [triage.Observation(sign="breathes", value="si", turn=3, quote="Sí, respira")])
+    assert session.triage_signs[Sign.breathes].value == "no"
+    assert session.trace[-1].detail == "breathes=si older_turn"
+
+
+def test_review_is_not_reworded_as_a_question_for_the_witness(monkeypatch):
+    session = interview("No puede caminar.", "Sí, respira.", "Sí, me responde.")
+    triage.confirm(session, "amarillo", "operator")
+    session = advance(session, "Me corrijo, no respira.", "¿Seguro?")
+    session.provider = "remote"
+    monkeypatch.setattr(Agents, "call", lambda *a, **k: pytest.fail("la revisión no debe ir al modelo"))
+    assert "Revisá la categoría" in skills.use_next(session, Agents("remote", session.trace))
 
 
 def test_offline_evaluation_and_injected_faults():

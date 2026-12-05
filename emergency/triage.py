@@ -8,6 +8,9 @@ breaths or check a pulse: whether the person walks, breathes and responds when s
   harness checks the role, the turn, the quote and that the operator did not already set the sign.
 - The recommendation is computed by code from the accepted signs. It is never stored as a fact.
 - Only the operator stores a category (confirming or changing the recommendation).
+- The witness may correct a sign after a recommendation exists. The harness records the change,
+  recomputes the recommendation and, if the operator had already chosen a category, keeps that
+  category and flags it for review until the operator chooses again.
 
 Black (expectant) is not recommended: START assigns it after repositioning the airway on site,
 which a phone call cannot verify. A witness reporting that the person does not breathe yields red.
@@ -107,9 +110,37 @@ def recommend(session: Session) -> dict:
     return result("amarillo" if responds == "si" else "rojo")
 
 
+def changes_since_choice(session: Session) -> list[str]:
+    """Sign changes recorded after the operator's latest category (all of them if there is none)."""
+    since = 0
+    for position, event in enumerate(session.trace):
+        if event.action == "triage_confirm" and event.status == "accepted":
+            since = position + 1
+    return [event.detail for event in session.trace[since:] if event.action == "triage_change"]
+
+
+def needs_review(session: Session) -> bool:
+    """The operator chose a category and the witness changed a sign afterwards."""
+    return session.triage_category is not None and bool(changes_since_choice(session))
+
+
 def pending(session: Session) -> bool:
-    """Entry condition of the START skill node."""
-    return involved(session) and session.triage_category is None and recommend(session)["missing"] is not None
+    """Entry condition of the START skill node: a sign is missing, or a choice must be reviewed."""
+    if not involved(session):
+        return False
+    if needs_review(session):
+        return True
+    return session.triage_category is None and recommend(session)["missing"] is not None
+
+
+def guidance(session: Session) -> str:
+    """Text of the START node: the next question for the witness, or a review for the operator."""
+    if needs_review(session):
+        chosen = session.triage_category.value
+        current = recommend(session)["category"] or "sin determinar"
+        return (f"El testigo cambió un dato de START después de que elegiste «{chosen}». "
+                f"La recomendación ahora es «{current}». Revisá la categoría.")
+    return recommend(session)["question"] or ""
 
 
 def reject_reason(session: Session, observation: Observation, role: str):
@@ -123,12 +154,21 @@ def reject_reason(session: Session, observation: Observation, role: str):
     current = session.triage_signs.get(observation.sign)
     if current and current.source == "operator" and role != "operator":
         return "human_review"
+    if current and current.turn and observation.turn < current.turn:
+        return "older_turn"  # a re-read of the dialogue must not undo a later correction
     return None
 
 
 def apply(session: Session, observations: list[Observation], role: str = "triage"):
     for observation in observations:
+        current = session.triage_signs.get(observation.sign)
+        if current and current.value == observation.value and current.source != "operator":
+            continue  # nothing new: a model may repeat what it already reported
         reason = reject_reason(session, observation, role)
+        if not reason and current:
+            session.trace.append(Trace(role="runtime", action="triage_change", status="ok",
+                                       detail=f"{observation.sign.value}: {current.value} -> {observation.value} "
+                                              f"(turno {current.turn} -> {observation.turn})"))
         if not reason:
             session.triage_signs[observation.sign] = Entry(
                 value=observation.value, source="operator" if role == "operator" else "extractor",
@@ -138,8 +178,8 @@ def apply(session: Session, observations: list[Observation], role: str = "triage
 
 
 def observe(session: Session, agents):
-    """Read the new turn for START signs. Runs only while the recommendation is incomplete."""
-    if not pending(session):
+    """Read the new turn for START signs while someone is affected, so corrections are caught."""
+    if not involved(session):
         return
     if agents.provider == "offline":
         found = offline_observe(session.turns)

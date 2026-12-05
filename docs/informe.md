@@ -63,11 +63,11 @@ Origen: fallo inyectado. Comprueban el harness con independencia del modelo.
 
 ## 6 bis. Recomendación START
 
-`emergency.triage_eval`, cinco llamadas sintéticas con categoría esperada y seis fallos inyectados ([ADR-007](ADR.md#adr-007--recomendación-start-adaptada-al-teléfono)).
+`emergency.triage_eval`, seis llamadas sintéticas con categoría esperada y seis fallos inyectados. Es una adaptación educativa propuesta por el equipo ([ADR-007](ADR.md#adr-007--recomendación-start-adaptada-al-teléfono)).
 
 | Conjunto | Reglas | Origen |
 |---|---|---|
-| Llamadas con categoría esperada | 5/5 coinciden | reglas (escritas junto con los casos: sólo comprueba el circuito) |
+| Llamadas con categoría esperada, incluida una corrección del testigo después de la elección del operador | 6/6 coinciden; en la corrección, la categoría del operador se conserva y queda marcada para revisión | reglas (escritas junto con los casos: sólo comprueba el circuito) |
 | Fallos inyectados: cita inventada, frase del operador, turno inexistente, dato del operador, confirmación del copiloto y del extractor | 6/6 rechazados | fallo inyectado |
 
 **Pendiente:** la corrida con el modelo del laboratorio (paso 5 de `scripts/lab_runs.sh`).

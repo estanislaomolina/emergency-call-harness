@@ -23,5 +23,12 @@
    "witness": {"opening": "Hubo un choque. El choque ocurrió en Pasaje Olmo 8. Veo una persona afectada.",
                "facts": [{"topics": ["caminar"], "answer": "No puede caminar."},
                          {"topics": ["respira"], "answer": "No sé si respira, está boca abajo."},
-                         {"topics": ["responde", "hablas"], "answer": "No sé, no me animo a acercarme."}]}}
+                         {"topics": ["responde", "hablas"], "answer": "No sé, no me animo a acercarme."}]}},
+  {"id": "start-correccion", "title": "El testigo se corrige después de la elección del operador", "expected": "rojo",
+   "initial": "amarillo", "followup": "¿Estás seguro de que respira?",
+   "witness": {"opening": "Hubo un choque. El choque ocurrió en Los Tilos 142. Veo una persona afectada.",
+               "facts": [{"topics": ["caminar"], "answer": "No puede caminar."},
+                         {"topics": ["respira"], "answer": "Sí, respira."},
+                         {"topics": ["responde", "hablas"], "answer": "Sí, me responde."},
+                         {"topics": ["seguro", "respira"], "answer": "Me corrijo, no respira."}]}}
 ]

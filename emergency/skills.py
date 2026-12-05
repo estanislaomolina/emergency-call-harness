@@ -168,8 +168,7 @@ def select(session: Session) -> Node | None:
 def render(node: Node, session: Session) -> str:
     field = contradicted_field(session)
     label = LABELS.get(field, "") if field else ""
-    question = triage.recommend(session)["question"] or ""
-    return node.guidance.replace("{label}", label).replace("{pregunta}", question)
+    return node.guidance.replace("{label}", label).replace("{pregunta}", triage.guidance(session))
 
 
 def record_transition(session: Session, target: str):
@@ -198,7 +197,8 @@ def use_next(session: Session, agents) -> str:
         return agents.suggest(session.card)
     load(session, node.id)
     guidance = render(node, session)
-    if agents.provider == "offline" or node.id == "speaker":
+    # Operator reviews (speaker, START choice to revisit) are shown as they are, not as a question.
+    if agents.provider == "offline" or node.id == "speaker" or (node.id == "start" and triage.needs_review(session)):
         return guidance
     draft = agents.call("assistant", "Reformulá en una sola pregunta el paso de recepción indicado. "
                         "Limitate a la captura de información para un ejercicio ficticio.",

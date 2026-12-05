@@ -1,8 +1,10 @@
 *
 !Dockerfile
 !requirements.txt
+!dashboard.py
 !emergency/
 !emergency/*.py
 !emergency/data/
-!emergency/data/scenarios.json
-!dashboard.py
+!emergency/data/**
+!emergency/static/
+!emergency/static/**
