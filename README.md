@@ -92,7 +92,7 @@ Sólo elegir este modo si se desea enviar los datos del escenario al proveedor c
 ## Evaluación y pruebas
 
 ```sh
-python -m pytest -q        # 81 pruebas
+python -m pytest -q
 python -m emergency.evaluate --output reports/local/offline.json
 python -m emergency.evaluate --provider remote --scenario kiosco --output reports/local/modelo-kiosco.json
 ```
@@ -106,6 +106,14 @@ python -m emergency.triage_eval --output reports/local/triage.json             #
 python -m emergency.audio_eval --segments-dir reports/local/segments-medium --output reports/local/audio.json
 ./scripts/lab_runs.sh                                                         # todas, con el modelo del laboratorio
 ```
+
+Para evaluar el copiloto con una sesión local de Codex CLI, verificá el acceso con `codex login status` y ejecutá desde la computadora anfitriona:
+
+```sh
+python -m emergency.cad_eval --provider codex --case ubicacion_ambigua --case plan_y_aprobacion --case escasez --output reports/local/cad-codex-pilot.json
+```
+
+Esta opción envía sólo los casos ficticios seleccionados y usa GPT-6.2 Sol con razonamiento bajo por defecto. [Decisión de arquitectura](docs/ADR.md#adr-008--codex-cli-como-proveedor-para-el-piloto-de-evaluación)
 
 El comando remoto requiere configuración explícita y puede consumir recursos del proveedor. Cada diálogo tiene estados esperados incrementales: los campos omitidos conservan su valor previo y null expresa desconocido. Se comprueban cinco campos al final de cada intervención del testigo. Las comparaciones normalizan mayúsculas y espacios. Un sinónimo puede contar como diferencia literal.
 

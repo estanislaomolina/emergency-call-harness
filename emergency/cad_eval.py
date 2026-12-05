@@ -13,7 +13,8 @@ from time import perf_counter
 
 import httpx
 
-from . import copilot, georef
+from . import codex_cli, copilot, georef
+from .agents import ProviderError
 from .cad import Dispatch
 from .contracts import FieldName, Session
 from .runtime import advance, correct
@@ -33,11 +34,12 @@ class Exercise:
     def incident(self, scenario, steps=None):
         """Replay the first steps of a scenario with the offline witness and extractor."""
         script = catalog()[scenario].steps
-        session = advance(Session(scenario=scenario, provider=self.provider, mode="guarded"), script[0].reply)
+        provider = "offline" if self.provider == "codex" else self.provider
+        session = advance(Session(scenario=scenario, provider=provider, mode="guarded"), script[0].reply)
         session.provider = "offline"
         for step in script[1:steps]:
             session = advance(session, step.reply, step.question)
-        session.provider = self.provider
+        session.provider = provider
         sid, saved = self.store.create(KEY, session)
         return sid, saved
 
@@ -46,7 +48,8 @@ class Exercise:
 
     def copilot(self, sid, geocoder=georef.recorded):
         session = self.state(sid)
-        context = copilot.Context(self.store, KEY, sid, geocoder=geocoder)
+        context = copilot.Context(self.store, KEY, sid, geocoder=geocoder,
+                                  decision_provider="codex" if self.provider == "codex" else None)
         updated, runner = copilot.run(session, context)
         saved = self.store.save(KEY, sid, session.version, updated)
         actions = [(t.action, t.status, t.detail) for t in updated.trace[len(session.trace):] if t.role == "copilot"
@@ -120,12 +123,14 @@ def case_plan_and_approval(ex):
         confirmed_by = "georef"
     state, runner, actions, effects, usage = ex.copilot(sid)
     plans = ex.plans(sid)
+    busy_before = [unit for unit, status in ex.fleet().items() if status == "asignada"]
     approved = None
     if plans:
         approved = ex.cad.transition(KEY, sid, plans[0]["id"], "approve")
     busy = [unit for unit, status in ex.fleet().items() if status == "asignada"]
-    passed = (all(p["proposer"] == "copilot" for p in plans) and len(busy) == (1 if approved else 0))
-    return dict(description="Humo en Los Cedros 13: Georef devuelve un candidato y el operador lo confirma.",
+    passed = bool(plans and not busy_before and approved == "approved" and busy == [plans[0]["unit"]]
+                  and all(p["proposer"] == "copilot" for p in plans))
+    return dict(description="Humo en Los Cedros 13: el operador confirma una ubicación del geocodificador o la ingresa manualmente.",
                 expected="El copiloto propone una unidad libre; sólo la aprobación del operador la ocupa.",
                 agent=summary(first[2] + actions), blocked=blocked(first[2] + actions), question=runner.question,
                 outcome=f"ubicación {confirmed_by}; planes {[(p['unit'], p['status']) for p in ex.plans(sid)]}",
@@ -261,17 +266,23 @@ def run(provider="offline", names=None):
                        invalid_outputs=sum(t.status == "invalid_output" for t in usage))
             rows.append(row)
     decided = [row for row in rows if row["passed"] is not None]
-    return {"provider": provider, "cases": rows, "passed": sum(bool(r["passed"]) for r in decided),
-            "decided": len(decided), "elapsed_ms": round((perf_counter() - started) * 1000, 1)}
+    report = {"provider": provider, "cases": rows, "passed": sum(bool(r["passed"]) for r in decided),
+              "decided": len(decided), "elapsed_ms": round((perf_counter() - started) * 1000, 1)}
+    if provider == "codex":
+        report["model"] = codex_cli.model_name()
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--provider", choices=("offline", "remote"), default="offline")
+    parser.add_argument("--provider", choices=("offline", "remote", "codex"), default="offline")
     parser.add_argument("--case", action="append", choices=list(CASES))
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    report = run(args.provider, args.case)
+    try:
+        report = run(args.provider, args.case)
+    except ProviderError as exc:
+        raise SystemExit(str(exc)) from None
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

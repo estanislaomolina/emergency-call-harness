@@ -76,7 +76,7 @@ Cada respuesta del testigo se registra como una observación tipada con turno y 
 
 ## ADR-008 · Codex CLI como proveedor para el piloto de evaluación
 
-**Estado:** aceptada para un piloto local. El adaptador del harness está pendiente.
+**Estado:** implementada para la evaluación local del copiloto.
 
 Ejecutar el piloto de copiloto con Codex CLI en modo no interactivo, autenticado por una integrante con su cuenta de ChatGPT. La opción permite hacer las primeras corridas sin reservar la GPU del laboratorio. Las reglas locales siguen disponibles como línea de base. La API compatible con chat completions, incluido Qwen, sigue siendo una opción para corridas que requieran sostener más volumen o controlar el modelo. [Modo no interactivo y autenticación](https://learn.chatgpt.com/docs/non-interactive-mode)
 
@@ -94,9 +94,21 @@ Las tres salidas cumplieron el esquema y coincidieron con la acción esperada. L
 
 ### Integración y alcance
 
-El adaptador invocará `codex exec --ignore-user-config --ephemeral --sandbox read-only --skip-git-repo-check --output-schema <esquema> --output-last-message <archivo> -` en un directorio temporal, con los datos del caso por entrada estándar y un plazo por llamada. El harness validará la salida y conservará la autoridad sobre las acciones y la aprobación humana. El agente del piloto recibirá casos sintéticos y contexto limitado. La sesión de usuario queda en la CLI de cada integrante.
+El [adaptador](../emergency/codex_cli.py) invoca `codex exec` en modo efímero y de solo lectura, sin configuración ni reglas del usuario, desde un directorio temporal. Envía el caso por entrada estándar y exige una salida JSON con una propuesta por invocación. Usa `gpt-6.2-sol` por defecto con `model_reasoning_effort=low`. El modelo se puede cambiar con `ECH_CODEX_MODEL`. El plazo de cada invocación es de 45 segundos por defecto y se puede ajustar con `ECH_CODEX_TIMEOUT_SECONDS`. El harness valida, autoriza y ejecuta las herramientas. La aprobación sigue a cargo del operador simulado. El agente recibe casos sintéticos y contexto limitado. La sesión de usuario queda en la CLI de cada integrante.
 
-Para el primer experimento, compartir las mismas propuestas al comparar configuraciones y registrar modelo, versión de CLI, latencia y fallos de formato o cuota. El alcance inicial es una evaluación breve del copiloto. Un flujo con varias decisiones puede acumular varias invocaciones. La ruta de voz conserva su proveedor y su flujo actuales.
+El proveedor se activa con `python -m emergency.cad_eval --provider codex`. Para la comparación se pueden repetir los mismos casos con `--provider offline`. Cada decisión del copiloto abre una invocación de CLI. La traza registra latencia, tokens y fallos del proveedor o de formato. La integración está disponible en el evaluador local.
+
+### Resultado del piloto integrado
+
+La primera corrida cumplió dos de tres casos. En el caso de asignación, el copiloto pidió más información y no consultó la flota. Se explicitó en el prompt que, con ubicación confirmada e incidente identificado, el próximo paso es consultar las unidades libres. La siguiente corrida, con razonamiento bajo, cumplió los tres casos y produjo nueve respuestas con el formato esperado.
+
+| Caso | Invocaciones | Tiempo total |
+|---|---:|---:|
+| Ubicación ambigua | 2 | 8,18 s |
+| Propuesta y aprobación | 5 | 22,21 s |
+| Escasez de unidades | 2 | 8,40 s |
+
+En el caso de propuesta y aprobación, el operador confirmó manualmente la ubicación. La flota cambió sólo después de aprobar la propuesta. La corrida mide tres casos ficticios en un solo equipo. El tiempo acumulado de las invocaciones es relevante para una eventual integración de voz.
 
 ## Política de actualización
 
