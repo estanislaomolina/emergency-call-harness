@@ -80,12 +80,30 @@ def match(value: str | None) -> Place | None:
     return max(found, key=lambda pair: pair[0])[1] if found else None
 
 
+RECORDED = Path(__file__).parent / "data" / "georef_recorded"
+
+
+def params_for(place: Place) -> dict:
+    return {key: value for key, value in place.query.model_dump().items() if value}
+
+
 def search(place_id: str) -> Lookup:
     place = places()[place_id]
-    params = {key: value for key, value in place.query.model_dump().items() if value}
-    response = httpx.get(ENDPOINT, params={**params, "max": 5}, timeout=8)
+    response = httpx.get(ENDPOINT, params={**params_for(place), "max": 5}, timeout=8)
     response.raise_for_status()
-    directions = response.json()["direcciones"]
+    return parse(place, response.json())
+
+
+def recorded(place_id: str) -> Lookup:
+    """Replay a stored Georef answer, for reproducible evaluations without network access."""
+    path = RECORDED / f"{place_id}.json"
+    if not path.exists():
+        raise KeyError(place_id)
+    return parse(places()[place_id], json.loads(path.read_text(encoding="utf-8")))
+
+
+def parse(place: Place, payload: dict) -> Lookup:
+    directions = payload["direcciones"]
     if not isinstance(directions, list):
         raise ValueError("Respuesta geográfica inesperada")
     expected = street_name(place.query.direccion)

@@ -76,6 +76,22 @@ def show_skill(sid, state):
             st.caption("Recorrido de skills · " + " · ".join(skill["path"]) + f" · {skill['version']}")
 
 
+def copilot_panel(sid, state):
+    with st.expander("Copiloto"):
+        st.caption("El copiloto puede cargar la guía, buscar la ubicación de la carta en Georef, consultar la flota "
+                   "y proponer una unidad. No confirma ubicaciones ni aprueba planes.")
+        if st.button("Pedir ayuda al copiloto", key=f"copilot-{sid}-{state['version']}"):
+            st.session_state.copilot_result = api("POST", f"/sessions/{sid}/copilot", json={"version": state["version"]})
+            st.rerun()
+        last = next((i for i in range(len(state["trace"]) - 1, -1, -1) if state["trace"][i]["action"] == "copilot"), None)
+        if last is not None:
+            start = max((i for i in range(last) if state["trace"][i]["action"] == "copilot"), default=-1)
+            recent = [e for e in state["trace"][start + 1:last] if e["role"] == "copilot" and e["action"] != "copilot_step"]
+            labels = {"ok": "hecho", "rejected": "bloqueado por el harness", "error": "error"}
+            for event in recent:
+                st.text(f"{event['action']} · {labels.get(event['status'], event['status'])} · {event['detail']}")
+
+
 def play_local_voice(text, mic_enabled):
     # Speech goes to the browser's own local voice. Escape the transcript as text, never script.
     st.iframe("""<!doctype html><meta charset="utf-8">
@@ -203,6 +219,9 @@ if page == "Audio grabado":
     upload = st.file_uploader("Grabación de hasta dos minutos", type=["wav", "mp3", "m4a", "ogg", "flac"])
     languages = {"auto":"Automático", "es":"Castellano", "fr":"Francés", "en":"Inglés"}
     language = st.selectbox("Idioma sugerido", languages, format_func=languages.get)
+    audio_providers = ["offline", "remote"] if os.getenv("ECH_ALLOW_REMOTE") == "1" else ["offline"]
+    audio_provider = st.selectbox("Extractor", audio_providers, key="audio_provider",
+                                  format_func=lambda p: "Reglas locales" if p == "offline" else "API de modelo")
     if st.button("Transcribir e iniciar revisión", disabled=not enabled or upload is None):
         if upload.size > 8 * 1024 * 1024:
             st.error("El audio excede 8 MiB.")
@@ -210,7 +229,7 @@ if page == "Audio grabado":
             data = upload.getvalue()
             with st.spinner("Transcribiendo en esta computadora…"):
                 segments = api("POST", "/audio/transcribe", params={"language": language}, content=data)
-                response = api("POST", "/audio/sessions", json={"segments": segments})
+                response = api("POST", "/audio/sessions", json={"segments": segments, "provider": audio_provider})
             st.session_state.audio_id = response["id"]
             st.session_state.audio_file = (data, upload.type)
     if "audio_id" not in st.session_state:
@@ -276,6 +295,10 @@ if page == "Despacho simulado":
             query = api("POST", f"/cad/{sid}/georef", json=body)
             st.session_state.geo_result = (key, query)
         saved = st.session_state.get("geo_result")
+        if (not saved or saved[0] != key) and result.get("georef"):
+            saved = (key, {**result["georef"], "status": "ambiguous" if len(result["georef"]["candidates"]) != 1 else "single",
+                           "reasons": []})
+            st.caption("Consulta hecha por el copiloto para esta versión de la carta.")
         if saved and saved[0] == key:
             query = saved[1]
             candidates = query["candidates"]
@@ -308,6 +331,7 @@ if page == "Despacho simulado":
                    "Estado": labels_status[unit["status"]],
                    "Distancia": f"{unit['distance_km']:.1f} km" if unit["distance_km"] is not None else "—"}
                   for unit in result["fleet"]])
+        copilot_panel(sid, state)
         kind = st.selectbox("Tipo de unidad ficticia", ["ambulancia", "bomberos", "patrulla"])
         if st.button("Proponer asignación", disabled=not (entry.get("value") and entry.get("source") == "operator")):
             api("POST", f"/cad/{sid}/plans", json={"version":state["version"],"kind":kind})
@@ -317,9 +341,12 @@ if page == "Despacho simulado":
         actions = {"proposed":[("approve", "Aprobar asignación"), ("reject", "Rechazar")],
                    "approved":[("release", "Liberar recurso")]}
         for plan in result["plans"]:
-            st.text(f"{plan['unit']} · {labels[plan['status']]} · {plan['location']}")
+            author = "copiloto" if plan.get("proposer") == "copilot" else "operador"
+            st.text(f"{plan['unit']} · {labels[plan['status']]} · {plan['location']} · propuesto por {author}")
+            if plan.get("justification"):
+                st.caption(plan["justification"])
             for action, label in actions.get(plan["status"], []):
-                stale = action == "approve" and plan["session_version"] != state["version"]
+                stale = action == "approve" and plan.get("card_version") != state["card_version"]
                 if st.button(label, key=f"{plan['id']}-{action}", disabled=stale):
                     api("POST", f"/cad/{sid}/plans/{plan['id']}", json={"action":action})
                     st.rerun()
@@ -401,6 +428,7 @@ with left:
     st.subheader("Conversación")
     show_turns(state)
     show_skill(sid, state)
+    copilot_panel(sid, state)
     if st.button("Simular corte y reconexión"):
         api("POST", f"/sessions/{sid}/reconnect", json={"version": state["version"]})
         st.rerun()

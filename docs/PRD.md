@@ -10,7 +10,7 @@ El operador de una simulación debe decidir qué información puede registrar cu
 
 - Simulación de testigos por texto, Carta de Llamada con citas, historial y correcciones protegidas por el harness.
 - API FastAPI, panel Streamlit, versiones en SQLite y laboratorio que reproduce los mismos turnos en tres configuraciones.
-- 13 escenarios sintéticos, 49 pruebas automatizadas y recorridos de navegador verificados en local y en Docker. Evaluación con un modelo local y reglas locales documentada en el [informe](../reports/README.md).
+- 13 escenarios sintéticos, 60 pruebas automatizadas y recorridos de navegador verificados en local y en Docker. Evaluación con un modelo local y reglas locales documentada en el [informe](../reports/README.md).
 - Ingreso de audio grabado local con STT, revisión por segmento y evidencia temporal. [Resultados del piloto](../reports/stt-piloto.md).
 - Georef para direcciones públicas de prueba, flota ficticia con aprobación y cuatro skills de recepción. Entrada por micrófono y reproducción del testigo si el navegador tiene voz local en castellano.
 - Docker con STT verificado en una VM Linux local. Se construyeron las imágenes, se comprobó la salud de la API y del panel y se procesó una grabación consentida dentro del contenedor.
@@ -22,6 +22,11 @@ El operador de una simulación debe decidir qué información puede registrar cu
   - Flota de ocho unidades con distancia.
   - Árbol de skills validado, con seis nodos.
   - Página de voz con detección de habla, respuesta por oraciones y cancelación de la generación.
+- Segunda tanda (2026-12-05):
+  - Copiloto con herramientas tipadas: guía, Georef, flota y propuesta de unidad. El harness autoriza cada llamada y el copiloto no puede confirmar ni aprobar.
+  - Evaluaciones reproducibles de despacho (9 casos), skills (3 variantes) y audio (transcripción automática contra humana).
+  - Medición de latencia de voz en serie, guía para servir el modelo en la GPU del laboratorio y guion de la demo.
+  - Los resultados con el modelo del laboratorio quedan pendientes de corrida.
 
 ## Experiencia y criterios de aceptación
 

@@ -81,7 +81,7 @@ def routes(workspace, store, checked, get_session):
         except (httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError) as exc:
             raise HTTPException(502, "Georef no está disponible o devolvió una respuesta inválida.") from exc
         candidates = [item.model_dump() for item in result.candidates]
-        ident = cad(store()).save_query(key, sid, body.version, place.id, json.dumps(candidates))
+        ident = cad(store()).save_query(key, sid, body.version, session.card_version, place.id, json.dumps(candidates))
         return {"id": ident, "place": place.id, "status": result.status, "reasons": result.reasons,
                 "candidates": candidates}
 
@@ -91,8 +91,8 @@ def routes(workspace, store, checked, get_session):
         row = cad(store()).query(key, sid, body.query_id)
         if row is None:
             raise HTTPException(404, "Consulta geográfica desconocida.")
-        version, payload = row
-        if version != body.version:
+        card_version, payload = row
+        if card_version != session.card_version:
             raise Conflict("La consulta corresponde a una revisión anterior de la carta.")
         candidates = json.loads(payload)
         if body.index >= len(candidates):

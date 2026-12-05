@@ -38,7 +38,7 @@ def propose(client, sid, version):
     return response.json()["id"]
 
 
-FIXTURES = Path(__file__).parent / "fixtures" / "georef"
+FIXTURES = georef.RECORDED
 
 
 def recorded(place_id, calls=None):
@@ -161,8 +161,21 @@ def test_changed_card_invalidates_plan(client):
     version = correct(client, sid)
     plan = propose(client, sid, version)
     assert propose(client, sid, version) == plan
-    correct(client, sid, version)
+    # A revision that only adds trace (reconnection, copilot) keeps the plan valid.
+    traced = client.post(f"/sessions/{sid}/reconnect", json={"version": version}).json()
+    assert traced["card_version"] == version
+    changed = client.post(f"/sessions/{sid}/corrections",
+                          json={"field": "incident_place", "value": "Otro lugar", "version": traced["version"]})
+    assert changed.json()["card_version"] == changed.json()["version"]
     url = f"/cad/{sid}/plans/{plan}"
     assert client.post(url, json={"action":"approve"}).status_code == 409
     assert client.post(url, json={"action":"reject"}).json()["status"] == "rejected"
     assert unit(client, sid, "AMB-01")["available"]
+
+
+def test_trace_only_revision_keeps_plan_approvable(client):
+    sid = create(client)
+    version = correct(client, sid)
+    plan = propose(client, sid, version)
+    client.post(f"/sessions/{sid}/reconnect", json={"version": version})
+    assert client.post(f"/cad/{sid}/plans/{plan}", json={"action": "approve"}).json()["status"] == "approved"

@@ -16,7 +16,11 @@ from .storage import Conflict
 UnitKind = Literal["ambulancia", "bomberos", "patrulla"]
 UnitStatus = Literal["libre", "asignada", "fuera_de_servicio"]
 FLEET_PATH = Path(__file__).parent / "data" / "fleet.json"
-PLAN_FIELDS = "id, session_id, session_version, unit, location, status, created"
+PLAN_FIELDS = "id, session_id, session_version, card_version, unit, location, status, proposer, justification, created"
+MIGRATIONS = {
+    "geo_queries": {"card_version": "INTEGER"},
+    "dispatch_plans": {"card_version": "INTEGER", "proposer": "TEXT DEFAULT 'operator'", "justification": "TEXT DEFAULT ''"},
+}
 
 
 class Unit(Model):
@@ -70,18 +74,31 @@ class Dispatch:
                 CREATE UNIQUE INDEX IF NOT EXISTS dispatch_one_active_incident
                     ON dispatch_plans (workspace, session_id) WHERE status='approved';
             """)
+            for table, columns in MIGRATIONS.items():
+                present = {row[1] for row in db.execute(f"PRAGMA table_info({table})")}
+                for column, kind in columns.items():
+                    if column not in present:
+                        db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
+            db.commit()
 
-    def save_query(self, key, sid, version, place, candidates):
+    def save_query(self, key, sid, version, card_version, place, candidates):
         ident = str(uuid4())
         with closing(self.store.connect()) as db, db:
-            db.execute("INSERT INTO geo_queries VALUES (?,?,?,?,?,?)",
-                       (key, ident, sid, version, place, candidates))
+            db.execute("""INSERT INTO geo_queries (workspace, id, session_id, session_version, card_version, place, candidates)
+                       VALUES (?,?,?,?,?,?,?)""", (key, ident, sid, version, card_version, place, candidates))
         return ident
 
     def query(self, key, sid, ident):
+        """(card_version, candidates) of a stored Georef query."""
         with closing(self.store.connect()) as db:
-            return db.execute("SELECT session_version, candidates FROM geo_queries WHERE workspace=? AND id=? AND session_id=?",
+            return db.execute("SELECT card_version, candidates FROM geo_queries WHERE workspace=? AND id=? AND session_id=?",
                               (key, ident, sid)).fetchone()
+
+    def latest_query(self, key, sid, card_version):
+        with closing(self.store.connect()) as db:
+            row = db.execute("""SELECT id, place, candidates FROM geo_queries WHERE workspace=? AND session_id=?
+                             AND card_version=? ORDER BY rowid DESC LIMIT 1""", (key, sid, card_version)).fetchone()
+        return {"id": row[0], "place": row[1], "candidates": json.loads(row[2])} if row else None
 
     def save_confirmed(self, key, sid, version, label, latitude, longitude):
         with closing(self.store.connect()) as db, db:
@@ -136,50 +153,64 @@ class Dispatch:
             db.row_factory = lambda cur, row: dict(zip([col[0] for col in cur.description], row))
             plans = db.execute(f"SELECT {PLAN_FIELDS} FROM dispatch_plans WHERE workspace=? AND session_id=? ORDER BY rowid DESC LIMIT 30",
                                (key, sid)).fetchall()
-        return {"plans": plans, "fleet": self.list_units(key, sid=sid)}
+            snapshot = db.execute("SELECT snapshot FROM revisions WHERE workspace=? AND session_id=? ORDER BY version DESC LIMIT 1",
+                                  (key, sid)).fetchone()
+        card_version = Session.model_validate_json(snapshot["snapshot"]).card_version if snapshot else None
+        return {"plans": plans, "fleet": self.list_units(key, sid=sid), "card_version": card_version,
+                "georef": self.latest_query(key, sid, card_version) if snapshot else None}
 
-    def current(self, db, key, sid, expected):
+    def current(self, db, key, sid, expected=None, card_version=None):
+        """Latest state. Raises Conflict if the session or its card moved, or the location is unconfirmed."""
         row = db.execute("SELECT snapshot FROM revisions WHERE workspace=? AND session_id=? ORDER BY version DESC LIMIT 1",
                          (key, sid)).fetchone()
         if not row:
             raise KeyError(sid)
         state = Session.model_validate_json(row[0])
-        if state.version != expected:
+        if expected is not None and state.version != expected:
+            raise Conflict("Hay una revisión posterior. Actualizá antes de proponer.")
+        if card_version is not None and state.card_version != card_version:
             raise Conflict("La carta cambió. Consultá la última revisión.")
         location = state.card.get(FieldName.incident_place)
         if not location or location.source != "operator" or not location.value:
             raise Conflict("Confirmá primero el lugar del incidente.")
-        return location.value
+        return state, location.value
 
-    def propose(self, key, sid, version, kind):
-        """Suggest the nearest free unit of the requested kind. Nothing is reserved."""
+    def propose(self, key, sid, version, kind=None, unit=None, proposer="operator", justification=""):
+        """Suggest a unit: the given one, or the nearest free unit of the kind. Nothing is reserved."""
         with closing(self.store.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            location = self.current(db, key, sid, version)
+            state, location = self.current(db, key, sid, version)
             latitude, longitude = self.coordinates(db, key, sid, location)
             free = self.units(db, key, kind, "libre", latitude, longitude)
-            if not free:
+            if unit is not None:
+                if unit not in fleet():
+                    raise Conflict("La unidad no existe en la flota del ejercicio.")
+                if unit not in {row["id"] for row in free}:
+                    raise Conflict("La unidad no está libre.")
+            elif not free:
                 raise Conflict("No hay una unidad ficticia disponible de ese tipo.")
-            unit = free[0]["id"]
+            else:
+                unit = free[0]["id"]
             row = db.execute("""SELECT id FROM dispatch_plans WHERE workspace=? AND session_id=?
-                             AND session_version=? AND unit=? AND status='proposed'""",
-                             (key, sid, version, unit)).fetchone()
+                             AND card_version=? AND unit=? AND status='proposed'""",
+                             (key, sid, state.card_version, unit)).fetchone()
             if row:
                 return row[0]
             ident = str(uuid4())
             db.execute("""INSERT INTO dispatch_plans
-                       (workspace,id,session_id,session_version,unit,location,status)
-                       VALUES (?,?,?,?,?,?,'proposed')""", (key, ident, sid, version, unit, location))
+                       (workspace,id,session_id,session_version,card_version,unit,location,status,proposer,justification)
+                       VALUES (?,?,?,?,?,?,?,'proposed',?,?)""",
+                       (key, ident, sid, version, state.card_version, unit, location, proposer, justification[:300]))
             return ident
 
     def transition(self, key, sid, ident, action):
         with closing(self.store.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            row = db.execute("SELECT session_version, unit, status FROM dispatch_plans WHERE workspace=? AND session_id=? AND id=?",
+            row = db.execute("SELECT card_version, unit, status FROM dispatch_plans WHERE workspace=? AND session_id=? AND id=?",
                              (key, sid, ident)).fetchone()
             if not row:
                 raise KeyError(ident)
-            version, unit, status = row
+            card_version, unit, status = row
             before, after = {"approve": ("proposed", "approved"), "reject": ("proposed", "rejected"),
                              "release": ("approved", "released")}[action]
             if status == after:
@@ -187,7 +218,7 @@ class Dispatch:
             if status != before:
                 raise Conflict("La transición no está disponible para este plan.")
             if action == "approve":
-                self.current(db, key, sid, version)
+                self.current(db, key, sid, card_version=card_version)
                 if fleet()[unit].status == "fuera_de_servicio":
                     raise Conflict("La unidad está fuera de servicio.")
                 occupied = db.execute("""SELECT 1 FROM dispatch_plans WHERE workspace=? AND status='approved'

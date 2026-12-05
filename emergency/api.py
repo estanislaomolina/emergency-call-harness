@@ -6,6 +6,7 @@ from typing import Literal
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import Field
 
+from . import copilot
 from .agents import Agents, ProviderError
 from .audio_api import routes as audio_routes
 from .contracts import FieldName, Model, Session
@@ -133,6 +134,17 @@ def reconnection(sid: str, body: Edit, key=Depends(workspace)):
     updated = reconnect(session)
     updated.question = use_next(updated, Agents(updated.provider, updated.trace))
     return store().save(key, sid, body.version, updated)
+
+
+@app.post("/sessions/{sid}/copilot")
+def copilot_run(sid: str, body: Edit, key=Depends(workspace)):
+    session = checked(key, sid, body.version)
+    if session.provider == "remote" and os.getenv("ECH_ALLOW_REMOTE") != "1":
+        raise HTTPException(403, "Proveedor remoto desactivado.")
+    context = copilot.Context(store=store(), key=key, sid=sid)
+    updated, runner = copilot.run(session, context)
+    saved = store().save(key, sid, body.version, updated)
+    return {"state": saved, "question": runner.question, "loaded": runner.loaded, "effects": context.effects}
 
 
 @app.get("/skills")

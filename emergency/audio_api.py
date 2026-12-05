@@ -1,3 +1,4 @@
+import os
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -10,6 +11,8 @@ from .contracts import Model, Segment, Session
 
 class ImportTranscript(Model):
     segments: list[Segment] = Field(min_length=1, max_length=120)
+    provider: Literal["offline", "remote"] = "offline"
+    mode: Literal["guarded", "verified"] = "guarded"
 
     @model_validator(mode="after")
     def chronological(self):
@@ -50,7 +53,9 @@ def routes(workspace, store, checked):
 
     @router.post("/audio/sessions", status_code=201)
     def create(body: ImportTranscript, key=Depends(workspace)):
-        session = Session(scenario="audio", provider="offline", mode="guarded", audio_segments=body.segments)
+        if body.provider == "remote" and os.getenv("ECH_ALLOW_REMOTE") != "1":
+            raise HTTPException(403, "Proveedor remoto desactivado.")
+        session = Session(scenario="audio", provider=body.provider, mode=body.mode, audio_segments=body.segments)
         sid, saved = store().create(key, rebuild(session))
         return {"id": sid, "state": saved}
 

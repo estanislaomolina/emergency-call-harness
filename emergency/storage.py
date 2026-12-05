@@ -31,7 +31,14 @@ class Store:
                                  (workspace, session_id)).fetchone()[0] or 0
             if version != expected:
                 raise Conflict
-            updated = session.model_copy(update={"version": version+1})
+            previous = db.execute("SELECT snapshot FROM revisions WHERE workspace=? AND session_id=? AND version=?",
+                                  (workspace, session_id, version)).fetchone()
+            card_version = version + 1
+            if previous:
+                before = Session.model_validate_json(previous[0])
+                if before.card == session.card:
+                    card_version = before.card_version
+            updated = session.model_copy(update={"version": version+1, "card_version": card_version})
             db.execute("INSERT INTO revisions (workspace, session_id, version, snapshot) VALUES (?,?,?,?)",
                        (workspace, session_id, updated.version, updated.model_dump_json()))
         return updated

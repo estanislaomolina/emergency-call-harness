@@ -7,6 +7,9 @@ Aplicación educativa para entrevistar a un testigo ficticio y observar cómo ca
 - [PRD y alcance tras la devolución docente](docs/PRD.md)
 - [Decisiones de arquitectura](docs/ADR.md)
 - [Fuentes de audio y estado de verificación](docs/data-sources.md)
+- [Modelo en la GPU del laboratorio](docs/lab-gpu.md)
+- [Guion de la demo](docs/demo.md)
+- [Informe de resultados](docs/informe.md)
 
 ## Ejecutar con Docker
 
@@ -57,6 +60,10 @@ Las sugerencias de recepción salen de un [árbol de skills](emergency/data/skil
 
 En **Operaciones**, la entrada **Micrófono** permite grabar, transcribir localmente y revisar la pregunta antes de enviarla al testigo. El botón **Escuchar testigo** usa una voz en castellano instalada en el navegador o sistema y habilita **Interrumpir** durante la reproducción. Si no hay una voz local disponible, la respuesta queda visible como texto. **Interrumpir y grabar** detiene la lectura activa y abre el micrófono en una sola acción. Los eventos tardíos del lector se descartan. El flujo conserva la revisión de la transcripción y trabaja por turnos; no cancela la inferencia del modelo. Con Playwright y el STT habilitado, verificar el flujo de navegador con `python -m scripts.check_ui --voice --url http://localhost:8872`.
 
+## Copiloto
+
+En **Operaciones** y **Despacho simulado**, **Pedir ayuda al copiloto** ejecuta una ronda del copiloto. El copiloto decide qué herramientas usar: cargar un nodo de la guía, buscar en Georef la ubicación de la carta, consultar la flota ficticia y proponer una unidad. Siempre termina con una pregunta sugerida. No puede confirmar ubicaciones ni aprobar planes. El panel muestra cada herramienta usada y si el harness la bloqueó. Los planes indican quién los propuso y con qué justificación. Sin modelo, el copiloto sigue una política determinista con las mismas herramientas. [Decisión de arquitectura](docs/ADR.md#adr-006--copiloto-con-herramientas-tipadas-y-autorización-del-harness)
+
 ## Componentes y permisos
 
 | Componente | Entradas y operaciones |
@@ -65,6 +72,7 @@ En **Operaciones**, la entrada **Micrófono** permite grabar, transcribir localm
 | Extractor | Turnos ya ocurridos. Propone campo, valor, número de turno y cita literal. Puede proponer un valor desconocido con evidencia de retractación. |
 | Verificador | Turnos y propuesta. Evalúa si la frase sustenta el valor para ese campo. Sólo devuelve un dictamen. |
 | Asistente | Campos conocidos y pendientes. Sugiere una pregunta al operador. |
+| Copiloto | Carta, pendientes, índice de la guía y estado de Georef y planes. Usa herramientas tipadas; no confirma ni aprueba. |
 | Runtime | Autorización por rol, verificación de versión, turno, procedencia del hablante, presencia de cita y protección de revisión humana. |
 | Almacén | Versionado optimista y transacciones SQLite. Una operación concurrente sobre una revisión anterior obtiene HTTP 409. La conversación y la carta se guardan juntas. |
 
@@ -79,9 +87,18 @@ Sólo elegir este modo si se desea enviar los datos del escenario al proveedor c
 ## Evaluación y pruebas
 
 ```sh
-python -m pytest -q        # 49 pruebas
+python -m pytest -q        # 60 pruebas
 python -m emergency.evaluate --output reports/local/offline.json
 python -m emergency.evaluate --provider remote --scenario kiosco --output reports/local/modelo-kiosco.json
+```
+
+Evaluaciones de la segunda tanda (sin modelo usan la política offline; con `--provider remote`, el modelo configurado):
+
+```sh
+python -m emergency.cad_eval --output reports/local/cad.json                 # 9 casos de despacho
+python -m emergency.skills_eval --output reports/local/skills.json           # 13 escenarios x 3 variantes
+python -m emergency.audio_eval --segments-dir reports/local/segments-medium --output reports/local/audio.json
+./scripts/lab_runs.sh                                                         # todas, con el modelo del laboratorio
 ```
 
 El comando remoto requiere configuración explícita y puede consumir recursos del proveedor. Cada diálogo tiene estados esperados incrementales: los campos omitidos conservan su valor previo y null expresa desconocido. Se comprueban cinco campos al final de cada intervención del testigo. Las comparaciones normalizan mayúsculas y espacios. Un sinónimo puede contar como diferencia literal.

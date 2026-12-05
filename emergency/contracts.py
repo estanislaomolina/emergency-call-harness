@@ -84,6 +84,7 @@ class Session(Model):
     mode: Literal["guarded", "verified"]
     provider: Literal["offline", "remote"]
     version: int = 0
+    card_version: int = 0  # session version of the last revision that changed the card
     turns: list[Turn] = Field(default_factory=list)
     card: dict[FieldName, Entry] = Field(default_factory=dict)
     trace: list[Trace] = Field(default_factory=list)

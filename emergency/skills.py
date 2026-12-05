@@ -146,7 +146,7 @@ def holds(condition: Condition, session: Session) -> bool:
 
 def previous_node(session: Session) -> str | None:
     for event in reversed(session.trace):
-        if event.action == "load_skill":
+        if event.action == "load_skill" and event.status == "ok":
             return event.detail.split("/")[-1]
         if event.action == "basic_suggestion":
             return EXIT
