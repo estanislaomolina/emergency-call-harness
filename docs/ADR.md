@@ -12,7 +12,7 @@ Se descartó escribir desde la salida libre del modelo porque impide atribuir y 
 
 ## ADR-002 · Audio derivado a eventos de conversación
 
-**Estado:** implementado para grabaciones locales con whisper.cpp y revisión manual. La captura de parciales y la diarización automática quedan pendientes. Se preparó una etapa audio para Docker, que aún requiere probar el build y la ejecución. [Piloto](../reports/stt-piloto.md).
+**Estado:** implementado para grabaciones locales con whisper.cpp y revisión manual. La captura de parciales y la diarización automática quedan pendientes. La etapa de audio se construyó y se verificó en Docker Engine 29.1.3 en una VM Ubuntu 24.04.5 local. Compose confirmó la salud de la API y del panel. La muestra consentida `espagnol_1.3` de 15,56 s devolvió HTTP 200 y un segmento con marcas de tiempo. La petición tardó 60 s en la VM de cuatro CPU virtuales. La compilación x86 utiliza opciones conservadoras de CPU para evitar instrucciones que algunas VM no exponen. Esa compatibilidad puede reducir el rendimiento. [Piloto](../reports/stt-piloto.md).
 
 Conservar el ingreso por texto y añadir un adaptador local de STT. Cada segmento tendrá un ID, inicio y fin en milisegundos, texto, revisión, origen y hablante cuando pueda determinarse. Los parciales pertenecen a la vista de captura. Las propuestas con efectos persistentes sólo se basan en segmentos finalizados. Ante una revisión, invalidar propuestas dependientes y volver a evaluarlas con evidencia actualizada.
 

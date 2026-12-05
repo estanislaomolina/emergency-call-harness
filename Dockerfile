@@ -13,6 +13,8 @@ FROM python:3.14-slim AS whisper-build
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates cmake g++ git make \
     && git clone --depth 1 --branch b5907 https://github.com/ggml-org/whisper.cpp.git /src \
     && cmake -S /src -B /src/build -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF \
+        -DGGML_SSE42=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_BMI2=OFF \
+        -DGGML_FMA=OFF -DGGML_F16C=OFF \
         -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=ON \
     && cmake --build /src/build --target whisper-cli -j 2
 
