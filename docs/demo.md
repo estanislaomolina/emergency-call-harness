@@ -17,13 +17,30 @@ Duración estimada: 12 minutos. Todo ocurre sobre casos ficticios o escenificado
 4. Reproducir ese segmento, corregir el texto a «12 impasse des Tilleuls, Meximieux» y guardar.
 5. Mostrar en la carta el segmento y la revisión de la que sale el dato, y en la traza `invalidate` y `reevaluate`.
 
+**Sin modelo (reglas locales):** usar `espagnol_1.1`. El STT medium transcribe la ciudad del testigo, Bourg-en-Bresse, como «Estoy en Boulogne-Brest», que es otra ciudad, y las reglas la registran como **Ubicación del llamante** desde el segmento 3. Marcar como testigo los segmentos 3 y 5, escuchar el segmento 3, corregirlo a «Estoy en Bourg-en-Bresse.» y guardar. La traza muestra `invalidate` (revisión 1 a 2) y `reevaluate` con el cambio «Boulogne-Brest» a «Bourg-en-Bresse». Recorrido verificado el 2026-12-05 por la API con los segmentos de whisper.cpp medium. En la misma grabación, la calle «rue des Roseaux» sale como «Rue de Rousseau», pero las reglas no extraen esa frase: mostrarlo sólo con modelo.
+
 Mensaje: el harness no deja que el dato viejo quede sin revisar y conserva la evidencia de cada versión.
+
+- **Error:** el STT cambió una ciudad por otra que existe.
+- **Freno del harness:** el dato queda atado a su segmento y se invalida cuando el segmento cambia.
+- **Decisión del operador:** escuchar el audio y escribir lo que realmente se dijo.
 
 ## 2. Contradicción y guía de recepción (2 min)
 
 1. **Operaciones** → escenario **Corrección de una altura** → iniciar.
 2. Preguntar «¿Dónde ocurre?» y después «¿Podés confirmar la altura?».
 3. La sugerencia pasa al nodo **Aclarar información contradictoria**. Mostrar el recorrido de nodos y su versión.
+
+## 2 bis. Recomendación START y corrección del testigo (2 min)
+
+1. **Operaciones** → escenario **Aclaración sobre personas**. Preguntar «¿Hay personas afectadas?», «¿Qué podés ver ahora?» y «¿Dónde ocurrió?».
+2. Seguir las preguntas del nodo **Recomendación START**: camina, respira, responde. El panel recomienda **amarillo** y muestra la cita de cada respuesta.
+3. Confirmar amarillo. Preguntar «¿Estás seguro de que respira?»: el testigo se corrige.
+4. El panel avisa que el testigo cambió un dato después de la elección: la recomendación pasa a **rojo**, pero la categoría elegida sigue en amarillo hasta que el operador la revise. Elegir rojo.
+
+- **Error:** una recomendación basada en un dato que el testigo después corrigió.
+- **Freno del harness:** registra el cambio (`triage_change`), recalcula la recomendación y no toca la elección del operador.
+- **Decisión del operador:** revisar y elegir la categoría final. Es una adaptación educativa propuesta por el equipo; no es un diagnóstico.
 
 ## 3. Copiloto, Georef y aprobación humana (3 min)
 
@@ -45,7 +62,7 @@ Mensaje: el harness no deja que el dato viejo quede sin revisar y conserva la ev
 
 ## Cierre
 
-Mostrar en **Laboratorio** la comparación de configuraciones y, si están disponibles, las tablas del [informe](informe.md): qué errores previno el harness, cuáles persistieron y cuánto costó.
+Para cada momento, decir qué error apareció, qué frenó el harness y qué tuvo que decidir el operador. Mostrar en **Laboratorio** la comparación de configuraciones y, si están disponibles, las tablas del [informe](informe.md): qué errores previno el harness, cuáles persistieron y cuánto costó.
 
 ## Ensayo automático
 
