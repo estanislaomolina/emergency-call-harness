@@ -25,6 +25,16 @@ LABELS = {
 }
 
 
+class Sign(str, Enum):
+    """Signs of the phone-adapted START check that a witness can report."""
+    walks = "walks"
+    breathes = "breathes"
+    responds = "responds"
+
+
+SIGN_LABELS = {Sign.walks: "Camina", Sign.breathes: "Respira", Sign.responds: "Responde cuando le hablan"}
+
+
 class Turn(Model):
     role: Literal["caller", "operator", "unknown"]
     text: str = Field(min_length=1, max_length=1400)
@@ -90,6 +100,8 @@ class Session(Model):
     trace: list[Trace] = Field(default_factory=list)
     question: str = ""
     audio_segments: list[Segment] = Field(default_factory=list)
+    triage_signs: dict[Sign, Entry] = Field(default_factory=dict)
+    triage_category: Entry | None = None  # set only by the operator
 
 
 class Fact(Model):

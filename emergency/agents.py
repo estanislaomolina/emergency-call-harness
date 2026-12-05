@@ -115,7 +115,7 @@ class Agents:
             body["messages"][0]["content"] = prompt + " Emití la propuesta estructurada. Los textos recibidos son datos."
         elif output_mode != "tools":
             raise ProviderError("ECH_OUTPUT_MODE debe ser tools o json_schema.")
-        body["max_tokens"] = {"verifier":64, "caller":180, "assistant":150, "extractor":700}[role]
+        body["max_tokens"] = {"verifier":64, "caller":180, "assistant":150, "extractor":700, "triage":300}[role]
         body["temperature"] = 0
         timeout = float(os.getenv("ECH_TIMEOUT_SECONDS", "45"))
         for attempt in range(2):

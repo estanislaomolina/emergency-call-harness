@@ -6,7 +6,7 @@ from typing import Literal
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import Field
 
-from . import copilot
+from . import copilot, triage
 from .agents import Agents, ProviderError
 from .audio_api import routes as audio_routes
 from .contracts import FieldName, Model, Session
@@ -42,6 +42,10 @@ class Edit(Model):
 
 class Question(Edit):
     text: str = Field(min_length=1, max_length=1000, pattern=r"\S")
+
+
+class TriageChoice(Edit):
+    category: Literal["verde", "amarillo", "rojo"]
 
 
 class Correction(Edit):
@@ -145,6 +149,24 @@ def copilot_run(sid: str, body: Edit, key=Depends(workspace)):
     updated, runner = copilot.run(session, context)
     saved = store().save(key, sid, body.version, updated)
     return {"state": saved, "question": runner.question, "loaded": runner.loaded, "effects": context.effects}
+
+
+@app.get("/sessions/{sid}/triage")
+def triage_state(sid: str, key=Depends(workspace)):
+    session = get_session(key, sid)
+    return {"applies": triage.involved(session), "recommendation": triage.recommend(session),
+            "signs": {sign.value: entry.model_dump() for sign, entry in session.triage_signs.items()},
+            "confirmed": session.triage_category.value if session.triage_category else None}
+
+
+@app.post("/sessions/{sid}/triage")
+def triage_confirm(sid: str, body: TriageChoice, key=Depends(workspace)):
+    """Only the operator stores a START category; the panel acts as the operator."""
+    session = checked(key, sid, body.version)
+    updated = session.model_copy(deep=True)
+    triage.confirm(updated, body.category, "operator")
+    updated.question = use_next(updated, Agents(updated.provider, updated.trace))
+    return store().save(key, sid, body.version, updated)
 
 
 @app.get("/skills")

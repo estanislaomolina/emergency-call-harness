@@ -375,6 +375,25 @@
             "ocurrio"
           ],
           "answer": "El choque ocurrió en Sendero Norte 11."
+        },
+        {
+          "topics": [
+            "caminar"
+          ],
+          "answer": "No puede caminar, está sentada en el piso."
+        },
+        {
+          "topics": [
+            "respira"
+          ],
+          "answer": "Sí, respira."
+        },
+        {
+          "topics": [
+            "responde",
+            "hablas"
+          ],
+          "answer": "Sí, me responde."
         }
       ]
     },

@@ -1,7 +1,7 @@
 {
-  "version": "nena-intake-es-v2",
+  "version": "nena-intake-es-v3",
   "source": "https://cdn.ymaws.com/www.nena.org/resource/resmgr/standards/standards1/NENA-STA-020.2-2026_911CallP.pdf",
-  "scope": "Captura, verificación y aclaración de información en un ejercicio ficticio. Sin priorización ni indicaciones clínicas.",
+  "scope": "Captura, verificación y aclaración de información en un ejercicio ficticio. La única priorización es la recomendación START adaptada al teléfono, que confirma el operador. Sin diagnósticos ni indicaciones clínicas.",
   "root": "incident",
   "nodes": [
     {
@@ -13,7 +13,7 @@
       "when": {"reconnected": true},
       "requires": ["incident_place"],
       "guidance": "La llamada se cortó y el testigo volvió a comunicarse. Confirmá que se trata del mismo incidente y pedí que repita el lugar donde ocurrió.",
-      "transitions": ["verify", "location", "incident", "contradiction", "speaker", "exit"]
+      "transitions": ["verify", "location", "incident", "contradiction", "speaker", "start", "exit"]
     },
     {
       "id": "speaker",
@@ -24,7 +24,7 @@
       "when": {"unknown_speaker": true},
       "requires": [],
       "guidance": "Revisá el audio e identificá quién habla antes de incorporar ese dato.",
-      "transitions": ["incident", "location", "verify", "contradiction", "reconnect", "exit"]
+      "transitions": ["incident", "location", "verify", "contradiction", "reconnect", "start", "exit"]
     },
     {
       "id": "contradiction",
@@ -35,7 +35,7 @@
       "when": {"contradiction": true},
       "requires": ["{field}"],
       "guidance": "El testigo cambió el dato «{label}». Pedí que confirme cuál es el valor correcto y si lo está viendo en este momento.",
-      "transitions": ["incident", "location", "verify", "reconnect", "speaker", "exit"]
+      "transitions": ["incident", "location", "verify", "reconnect", "speaker", "start", "exit"]
     },
     {
       "id": "incident",
@@ -46,7 +46,7 @@
       "when": {"field_missing": "incident"},
       "requires": ["incident"],
       "guidance": "¿Qué pasó en el lugar del incidente?",
-      "transitions": ["location", "verify", "contradiction", "reconnect", "speaker", "exit"]
+      "transitions": ["location", "verify", "contradiction", "reconnect", "speaker", "start", "exit"]
     },
     {
       "id": "location",
@@ -57,18 +57,30 @@
       "when": {"field_missing": "incident_place"},
       "requires": ["incident_place"],
       "guidance": "¿Dónde ocurrió el incidente? Podés indicar localidad, calle y altura o cruce.",
-      "transitions": ["verify", "incident", "contradiction", "reconnect", "speaker", "exit"]
+      "transitions": ["verify", "incident", "contradiction", "reconnect", "speaker", "start", "exit"]
     },
     {
       "id": "verify",
       "title": "Verificar la ubicación",
       "section": "5.2.1",
       "summary": "El lugar del incidente fue propuesto pero el operador no lo confirmó.",
-      "priority": 6,
+      "priority": 7,
       "when": {"field_unconfirmed": "incident_place"},
       "requires": ["incident_place"],
       "guidance": "¿Podés repetir o confirmar el lugar donde ocurrió el incidente?",
-      "transitions": ["location", "incident", "contradiction", "reconnect", "speaker", "exit"]
+      "transitions": ["location", "incident", "contradiction", "reconnect", "speaker", "start", "exit"]
+    },
+    {
+      "id": "start",
+      "title": "Recomendación START",
+      "section": "START adaptado: camina, respira, responde",
+      "source": "https://chemm.hhs.gov/startadult.htm",
+      "summary": "Hay una persona afectada y falta un dato para recomendar una categoría START.",
+      "priority": 6,
+      "when": {"triage_pending": true},
+      "requires": ["people_affected"],
+      "guidance": "{pregunta}",
+      "transitions": ["verify", "location", "incident", "contradiction", "reconnect", "speaker", "exit"]
     }
   ]
 }

@@ -71,9 +71,41 @@ def show_skill(sid, state):
         st.caption("Sugerencia · " + state["question"])
     skill = api("GET", f"/sessions/{sid}/skill")
     if skill:
-        st.link_button(f"NENA § {skill['section']} · {skill['title']}", skill["source"])
+        prefix = "START" if skill["id"] == "start" else f"NENA § {skill['section']}"
+        st.link_button(f"{prefix} · {skill['title']}", skill["source"])
         if skill["path"]:
             st.caption("Recorrido de skills · " + " · ".join(skill["path"]) + f" · {skill['version']}")
+
+
+def triage_panel(sid, state):
+    info = api("GET", f"/sessions/{sid}/triage")
+    if not info["applies"] and not info["confirmed"]:
+        return
+    with st.expander("Recomendación START", expanded=True):
+        st.caption("Recomendación educativa a partir de lo que dice el testigo: camina, respira y responde. "
+                   "No es un diagnóstico. La categoría la decide el operador.")
+        labels = {"walks": "Camina", "breathes": "Respira", "responds": "Responde cuando le hablan"}
+        for sign, entry in info["signs"].items():
+            origin = f"turno {entry['turn']} · «{entry['quote']}»" if entry.get("turn") else "operador"
+            st.text(f"{labels[sign]}: {entry['value']} · {origin}")
+        rec = info["recommendation"]
+        names = {"verde": "Verde · puede esperar", "amarillo": "Amarillo · diferible", "rojo": "Rojo · inmediato"}
+        if rec["category"]:
+            st.markdown(f"**Recomendada:** {names[rec['category']]}")
+        else:
+            st.markdown("**Sin determinar.** Falta preguntar: " + (rec["question"] or ""))
+        if info["confirmed"]:
+            st.success("Categoría elegida por el operador: " + names[info["confirmed"]])
+        options = list(names)
+        default = options.index(rec["category"]) if rec["category"] else None  # no preselection without data
+        with st.form(f"triage-{sid}-{state['version']}"):
+            choice = st.radio("Categoría", options, index=default, format_func=names.get, horizontal=True)
+            if st.form_submit_button("Confirmar categoría"):
+                if choice is None:
+                    st.warning("Elegí una categoría.")
+                else:
+                    api("POST", f"/sessions/{sid}/triage", json={"version": state["version"], "category": choice})
+                    st.rerun()
 
 
 def copilot_panel(sid, state):
@@ -447,5 +479,6 @@ with right:
     st.subheader("Carta de Llamada")
     show_card(state)
     edit_card(sid, state)
+    triage_panel(sid, state)
 with st.expander("Inspeccionar traza de ejecución"):
     st.json(state["trace"])

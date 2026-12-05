@@ -54,7 +54,7 @@ En **Despacho simulado**, elegir un incidente y buscar en Georef la **ubicación
 
 La flota ficticia tiene ocho unidades con base, estado y distancia al lugar confirmado. La consulta tipada `GET /cad/units?kind=&status=&sid=` filtra por tipo y estado. La propuesta elige la unidad libre más cercana del tipo seleccionado por el operador. Sólo la aprobación manual ocupa la unidad. Dos incidentes del mismo registro comparten flota. Un cambio en la carta invalida un plan pendiente y una aprobación repetida conserva el resultado. Rechazar un plan pendiente deja la flota disponible y liberar una asignación activa devuelve el recurso al ejercicio.
 
-Las sugerencias de recepción salen de un [árbol de skills](emergency/data/skills/intake.json) con seis nodos: identificación del incidente, aclaración y verificación de la ubicación, revisión de audio con hablante incierto, información contradictoria y reconexión. Cada nodo declara su sección de referencia, condición de entrada, evidencia requerida y transiciones. El árbol se valida al cargarse. El panel muestra el nodo activo y el recorrido, y la traza registra cada carga y transición. **Simular corte y reconexión** activa el nodo de reconexión. El asistente con modelo sólo recibe el paso aplicable. [Decisiones de arquitectura](docs/ADR.md)
+Las sugerencias de recepción salen de un [árbol de skills](emergency/data/skills/intake.json) con siete nodos: identificación del incidente, aclaración y verificación de la ubicación, revisión de audio con hablante incierto, información contradictoria, reconexión y recomendación START. Cada nodo declara su sección de referencia, condición de entrada, evidencia requerida y transiciones. El árbol se valida al cargarse. El panel muestra el nodo activo y el recorrido, y la traza registra cada carga y transición. **Simular corte y reconexión** activa el nodo de reconexión. El asistente con modelo sólo recibe el paso aplicable. [Decisiones de arquitectura](docs/ADR.md)
 
 **Abrir llamada por voz** abre una página servida por la API para hablar con el testigo sin botones. La detección de habla del navegador envía cada pregunta al STT local. El testigo responde por oraciones con la voz local del navegador. Si el operador habla mientras el testigo responde, se corta la voz; si la respuesta todavía se estaba generando, también se cancela la generación y el turno no se guarda. La traza registra interrupciones y tiempos. Para verificarla con un micrófono simulado: `python -m scripts.check_ui --voice-page http://localhost:8000 --skip-panel` (agregar `--channel chromium` si no hay Edge).
 
@@ -64,6 +64,10 @@ En **Operaciones**, la entrada **Micrófono** permite grabar, transcribir localm
 
 En **Operaciones** y **Despacho simulado**, **Pedir ayuda al copiloto** ejecuta una ronda del copiloto. El copiloto decide qué herramientas usar: cargar un nodo de la guía, buscar en Georef la ubicación de la carta, consultar la flota ficticia y proponer una unidad. Siempre termina con una pregunta sugerida. No puede confirmar ubicaciones ni aprobar planes. El panel muestra cada herramienta usada y si el harness la bloqueó. Los planes indican quién los propuso y con qué justificación. Sin modelo, el copiloto sigue una política determinista con las mismas herramientas. [Decisión de arquitectura](docs/ADR.md#adr-006--copiloto-con-herramientas-tipadas-y-autorización-del-harness)
 
+## Recomendación START
+
+Cuando la carta registra una persona afectada, el nodo **Recomendación START** del árbol sugiere tres preguntas en orden: si la persona camina, si respira y si responde cuando le hablan. Cada respuesta queda con su turno y su cita. El panel muestra la categoría recomendada (verde, amarillo o rojo) o **sin determinar** si falta un dato. El operador elige la categoría y la traza guarda la recomendada y la elegida. Es una adaptación educativa de START para lo que un testigo puede contar por teléfono: no es un diagnóstico, nunca recomienda la categoría negra y no cambia la flota. Para verlo en el panel, elegir **Aclaración sobre personas** y preguntar: ¿Hay personas afectadas?, ¿Qué podés ver ahora?, ¿Dónde ocurrió? y después las preguntas que sugiere el nodo START. [Decisión de arquitectura](docs/ADR.md#adr-007--recomendación-start-adaptada-al-teléfono)
+
 ## Componentes y permisos
 
 | Componente | Entradas y operaciones |
@@ -72,6 +76,7 @@ En **Operaciones** y **Despacho simulado**, **Pedir ayuda al copiloto** ejecuta 
 | Extractor | Turnos ya ocurridos. Propone campo, valor, número de turno y cita literal. Puede proponer un valor desconocido con evidencia de retractación. |
 | Verificador | Turnos y propuesta. Evalúa si la frase sustenta el valor para ese campo. Sólo devuelve un dictamen. |
 | Asistente | Campos conocidos y pendientes. Sugiere una pregunta al operador. |
+| Triaje START | Turnos ya ocurridos. Propone si la persona camina, respira y responde, con turno y cita. No elige la categoría. |
 | Copiloto | Carta, pendientes, índice de la guía y estado de Georef y planes. Usa herramientas tipadas; no confirma ni aprueba. |
 | Runtime | Autorización por rol, verificación de versión, turno, procedencia del hablante, presencia de cita y protección de revisión humana. |
 | Almacén | Versionado optimista y transacciones SQLite. Una operación concurrente sobre una revisión anterior obtiene HTTP 409. La conversación y la carta se guardan juntas. |
@@ -87,7 +92,7 @@ Sólo elegir este modo si se desea enviar los datos del escenario al proveedor c
 ## Evaluación y pruebas
 
 ```sh
-python -m pytest -q        # 60 pruebas
+python -m pytest -q        # 78 pruebas
 python -m emergency.evaluate --output reports/local/offline.json
 python -m emergency.evaluate --provider remote --scenario kiosco --output reports/local/modelo-kiosco.json
 ```
@@ -97,6 +102,7 @@ Evaluaciones de la segunda tanda (sin modelo usan la política offline; con `--p
 ```sh
 python -m emergency.cad_eval --output reports/local/cad.json                 # 9 casos de despacho
 python -m emergency.skills_eval --output reports/local/skills.json           # 13 escenarios x 3 variantes
+python -m emergency.triage_eval --output reports/local/triage.json             # 5 llamadas START + 6 fallos
 python -m emergency.audio_eval --segments-dir reports/local/segments-medium --output reports/local/audio.json
 ./scripts/lab_runs.sh                                                         # todas, con el modelo del laboratorio
 ```

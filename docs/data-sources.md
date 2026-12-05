@@ -5,7 +5,7 @@ Revisión documental: 2026-12-04. La ficha de origen acompaña a cada muestra. E
 | Fuente | Qué podemos afirmar | Uso previsto |
 |---|---|---|
 | [Multilingual Emergency Calls](https://huggingface.co/datasets/SoumiaDermouche/multilingual-emergency-calls) | 77 llamadas escenificadas con consentimiento de distribución y ficha Etalab 2.0. Incluye MP3, transcripción manual y traducción. Hay 17 llamadas con testigo en castellano. El operador habla francés. El catálogo muestra duraciones de 14,6 a 72,4 segundos. | Candidato principal para el piloto de STT. Evaluar el idioma original de cada hablante y atribuir la fuente. |
-| [ASAPS · NIST](https://asapsdata.nist.gov/) | Incidentes escenificados con grabaciones y flujos relacionados. NIST documenta consentimiento para investigación y un proceso de acceso con token temporal. | Candidato para estudiar la relación entre audio y registros CAD. Confirmar acceso efectivo y condiciones antes de incorporar muestras. |
+| [ASAPS · NIST](https://asapsdata.nist.gov/) | Incidentes escenificados con grabaciones y flujos relacionados. NIST documenta consentimiento para investigación y un proceso de acceso con token temporal. | **Descartado (2026-12-05).** El docente lo dejó como opcional y el registro de NIST no funciona. La página no menciona llamadas al 911 ni registros CAD. |
 | [911 Recordings · Kaggle](https://www.kaggle.com/datasets/louisteitelbaum/911-recordings) y [911 Project](https://github.com/n8maxey/911project) | Candidatos para grabaciones de llamadas espontáneas. El repositorio documenta audios truncados y material censurado. La revisión pública no permitió verificar una licencia aplicable a cada grabación. Falta confirmar origen, permisos y solapamiento antes de incorporar ese material. | Inspeccionar una muestra sólo cuando esté confirmada la autorización de uso prevista. Deduplicar por origen y hash. Evitar pasajes identificables en entregables. |
 | [NENA · estándares](https://www.nena.org/page/standards) | Referencias públicas para el procesamiento de llamadas. | Fuente de las skills, con versión y sección. No es un corpus de audio. |
 
@@ -24,6 +24,8 @@ El 2026-12-04 descargamos en memoria tres MP3 consentidos de Multilingual Emerge
 ## Verificación de permisos de llamadas espontáneas
 
 La [API pública de Kaggle](https://www.kaggle.com/api/v1/datasets/view/louisteitelbaum/911-recordings) devuelve `licenseName: Unknown` para 911 Recordings. La [API de GitHub](https://api.github.com/repos/n8maxey/911project) devuelve `license: null` para el repositorio espejo. Estas consultas no establecen condiciones documentadas de uso para los audios originales. No se incorporaron audios de esas colecciones. El piloto conserva la fuente escenificada consentida y sus métricas.
+
+**Actualización 2026-12-05.** El docente autorizó usar 911 Recordings. Las grabaciones se usan sólo en las computadoras del equipo: no se versionan audios, transcripciones ni pasajes identificables, y el informe atribuye la fuente. Están en inglés, así que la evaluación llega hasta transcripción y extracción, sin Georef. Falta elegir 15–20 llamadas, registrar su ficha y anotarlas.
 
 ## Anotación de las 17 grabaciones
 

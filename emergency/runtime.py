@@ -3,6 +3,7 @@ from time import perf_counter
 from .agents import Agents
 from .contracts import Entry, Session, Trace, Turn
 
+from . import triage
 from .skills import use_next
 
 PERMISSIONS = {"extractor": {"propose"}, "operator": {"correct"}, "verifier": set(), "caller": set(), "assistant": set()}
@@ -56,6 +57,7 @@ def advance(session, reply, question=None):
     agents = Agents(updated.provider, updated.trace)
     proposals = agents.extract(updated.turns)
     review_proposals(updated, proposals, agents, updated.mode)
+    triage.observe(updated, agents)
     updated.question = use_next(updated, agents)
     updated.trace.append(Trace(role="runtime", action="turn", status="ok", elapsed_ms=round((perf_counter()-start)*1000, 2)))
     return updated

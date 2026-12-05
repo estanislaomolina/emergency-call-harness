@@ -10,7 +10,7 @@ El operador de una simulación debe decidir qué información puede registrar cu
 
 - Simulación de testigos por texto, Carta de Llamada con citas, historial y correcciones protegidas por el harness.
 - API FastAPI, panel Streamlit, versiones en SQLite y laboratorio que reproduce los mismos turnos en tres configuraciones.
-- 13 escenarios sintéticos, 60 pruebas automatizadas y recorridos de navegador verificados en local y en Docker. Evaluación con un modelo local y reglas locales documentada en el [informe](../reports/README.md).
+- 13 escenarios sintéticos, 78 pruebas automatizadas y recorridos de navegador verificados en local y en Docker. Evaluación con un modelo local y reglas locales documentada en el [informe](../reports/README.md).
 - Ingreso de audio grabado local con STT, revisión por segmento y evidencia temporal. [Resultados del piloto](../reports/stt-piloto.md).
 - Georef para direcciones públicas de prueba, flota ficticia con aprobación y cuatro skills de recepción. Entrada por micrófono y reproducción del testigo si el navegador tiene voz local en castellano.
 - Docker con STT verificado en una VM Linux local. Se construyeron las imágenes, se comprobó la salud de la API y del panel y se procesó una grabación consentida dentro del contenedor.
@@ -27,6 +27,10 @@ El operador de una simulación debe decidir qué información puede registrar cu
   - Evaluaciones reproducibles de despacho (9 casos), skills (3 variantes) y audio (transcripción automática contra humana).
   - Medición de latencia de voz en serie, guía para servir el modelo en la GPU del laboratorio y guion de la demo.
   - Los resultados con el modelo del laboratorio quedan pendientes de corrida.
+- Respuesta del docente (2026-12-05):
+  - Acepta las llamadas de [Kaggle](https://www.kaggle.com/datasets/louisteitelbaum/911-recordings) para uso local. Falta elegirlas y anotarlas.
+  - Acepta START/ESI si el sistema recomienda y el operador decide. Se incorporó START adaptado al teléfono ([ADR-007](ADR.md#adr-007--recomendación-start-adaptada-al-teléfono)); ESI queda fuera.
+  - ASAPS es opcional. Se descartó porque el registro de NIST no funciona.
 
 ## Experiencia y criterios de aceptación
 

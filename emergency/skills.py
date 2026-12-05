@@ -12,6 +12,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
+from . import triage
 from .contracts import LABELS, FieldName, Model, Session, Trace
 
 
@@ -31,6 +32,7 @@ class Condition(Model):
     unknown_speaker: Literal[True] | None = None
     contradiction: Literal[True] | None = None
     reconnected: Literal[True] | None = None
+    triage_pending: Literal[True] | None = None
 
     @model_validator(mode="after")
     def exactly_one(self):
@@ -45,6 +47,7 @@ class Node(Model):
     section: str
     summary: str
     priority: int = Field(ge=1)
+    source: str | None = None  # when the node follows a protocol other than the tree's source
     when: Condition
     requires: list[str]
     guidance: str = Field(min_length=1, max_length=400)
@@ -141,6 +144,8 @@ def holds(condition: Condition, session: Session) -> bool:
         # Holds until the next turn: the callback has not yet been answered.
         marker = f"turns={len(session.turns)}"
         return any(event.action == "reconnect" and event.detail == marker for event in latest_step(session.trace))
+    if condition.triage_pending:
+        return triage.pending(session)
     return False
 
 
@@ -163,7 +168,8 @@ def select(session: Session) -> Node | None:
 def render(node: Node, session: Session) -> str:
     field = contradicted_field(session)
     label = LABELS.get(field, "") if field else ""
-    return node.guidance.replace("{label}", label)
+    question = triage.recommend(session)["question"] or ""
+    return node.guidance.replace("{label}", label).replace("{pregunta}", question)
 
 
 def record_transition(session: Session, target: str):
@@ -208,6 +214,6 @@ def selected_skill(session: Session):
     if node is None:
         return None
     path = [event.detail for event in session.trace if event.action == "skill_transition"]
-    return {"id": node.id, "title": node.title, "section": node.section, "source": tree().source,
+    return {"id": node.id, "title": node.title, "section": node.section, "source": node.source or tree().source,
             "version": tree().version, "requires": node.requires, "transitions": node.transitions,
             "path": path[-10:]}

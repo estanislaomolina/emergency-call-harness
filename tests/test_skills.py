@@ -51,8 +51,8 @@ from emergency.scenarios import catalog
 
 def test_tree_is_valid_and_index_hides_guidance():
     tree = skills.tree()
-    assert len(tree.nodes) == 6
-    assert {"contradiction", "reconnect"} <= set(skills.nodes())
+    assert len(tree.nodes) == 7
+    assert {"contradiction", "reconnect", "start"} <= set(skills.nodes())
     for entry in skills.index():
         assert set(entry) == {"id", "title", "summary"}
 

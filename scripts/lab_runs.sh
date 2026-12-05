@@ -10,19 +10,22 @@ SEGMENTS="${ECH_SEGMENTS_DIR:-reports/local/segments-medium}"
 mkdir -p "$OUT"
 export ECH_ALLOW_REMOTE=1
 
-echo "1/5 Comprobación del servidor"
+echo "1/6 Comprobación del servidor"
 python -m scripts.check_model
 
-echo "2/5 Configuraciones del harness sobre los 13 diálogos sintéticos"
+echo "2/6 Configuraciones del harness sobre los 13 diálogos sintéticos"
 python -m emergency.suite --output "$OUT/suite.json"
 
-echo "3/5 Casos de despacho con el copiloto"
+echo "3/6 Casos de despacho con el copiloto"
 python -m emergency.cad_eval --provider remote --output "$OUT/cad.json"
 
-echo "4/5 Experimento de skills (13 escenarios x 3 variantes)"
+echo "4/6 Experimento de skills (13 escenarios x 3 variantes)"
 python -m emergency.skills_eval --provider remote --output "$OUT/skills.json"
 
-echo "5/5 Audio: transcripción automática y humana"
+echo "5/6 Recomendación START (5 llamadas)"
+python -m emergency.triage_eval --provider remote --output "$OUT/triage.json"
+
+echo "6/6 Audio: transcripción automática y humana"
 if [ -d "$SEGMENTS" ]; then
   python -m emergency.audio_eval --provider remote --segments-dir "$SEGMENTS" --output "$OUT/audio.json"
 else
