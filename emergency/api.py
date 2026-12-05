@@ -11,12 +11,13 @@ from .audio_api import routes as audio_routes
 from .contracts import FieldName, Model, Session
 from .evaluate import run
 from .dispatch_api import routes as dispatch_routes
-from .runtime import advance, correct
+from .voice_api import routes as voice_routes
+from .runtime import advance, correct, reconnect
 from .scenarios import catalog
 from .storage import Conflict, Store
 
 app = FastAPI(title="Emergency Call Harness", version="0.1.0")
-from .skills import use_next, selected_skill
+from .skills import index, use_next, selected_skill
 
 
 @lru_cache
@@ -126,6 +127,19 @@ def correction(sid: str, body: Correction, key=Depends(workspace)):
     return store().save(key, sid, body.version, updated)
 
 
+@app.post("/sessions/{sid}/reconnect")
+def reconnection(sid: str, body: Edit, key=Depends(workspace)):
+    session = checked(key, sid, body.version)
+    updated = reconnect(session)
+    updated.question = use_next(updated, Agents(updated.provider, updated.trace))
+    return store().save(key, sid, body.version, updated)
+
+
+@app.get("/skills")
+def skills_index():
+    return index()
+
+
 @app.get("/sessions/{sid}/skill")
 def skill(sid: str, key=Depends(workspace)):
     return selected_skill(get_session(key, sid))
@@ -141,3 +155,5 @@ def lab(scenario: str):
 app.include_router(audio_routes(workspace, store, checked))
 
 app.include_router(dispatch_routes(workspace, store, checked, get_session))
+
+app.include_router(voice_routes(workspace, store, checked))

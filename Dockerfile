@@ -23,7 +23,7 @@ USER root
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libstdc++6 \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=whisper-build /src/build/bin/whisper-cli /usr/local/bin/whisper-cli
-ENV ECH_FFMPEG=/usr/bin/ffmpeg ECH_WHISPER_CLI=/usr/local/bin/whisper-cli ECH_WHISPER_MODEL=/models/ggml-base.bin
+ENV ECH_FFMPEG=/usr/bin/ffmpeg ECH_WHISPER_CLI=/usr/local/bin/whisper-cli ECH_WHISPER_MODEL=/models/stt.bin
 USER student
 
 FROM base AS app

@@ -3,10 +3,19 @@ services:
     build:
       context: .
       target: audio
+    environment:
+      ECH_WHISPER_MODEL: /models/stt.bin
+      ECH_WHISPER_MODEL_LIVE: /models/stt-live.bin
     volumes:
       - type: bind
-        source: ${ECH_STT_MODEL_FILE:?Indicá la ruta de ggml-base.bin}
-        target: /models/ggml-base.bin
+        source: ${ECH_STT_MODEL_FILE:?Indicá la ruta del GGML de whisper.cpp, por ejemplo ggml-medium.bin}
+        target: /models/stt.bin
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${ECH_STT_LIVE_MODEL_FILE:-${ECH_STT_MODEL_FILE}}
+        target: /models/stt-live.bin
         read_only: true
         bind:
           create_host_path: false

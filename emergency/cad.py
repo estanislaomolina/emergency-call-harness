@@ -1,15 +1,49 @@
-"""Persisted dispatch exercises. Plan suggestions never reserve resources."""
+"""Persisted dispatch exercises over a fictitious fleet. Plan suggestions never reserve resources."""
 
+import json
 from contextlib import closing
+from functools import lru_cache
+from math import asin, cos, radians, sin, sqrt
+from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
-from .contracts import FieldName, Session
+from pydantic import Field
+
+from .contracts import FieldName, Model, Session
 from .storage import Conflict
 
 UnitKind = Literal["ambulancia", "bomberos", "patrulla"]
-FLEET = {"AMB-01": "ambulancia", "BOM-01": "bomberos", "PAT-01": "patrulla"}
+UnitStatus = Literal["libre", "asignada", "fuera_de_servicio"]
+FLEET_PATH = Path(__file__).parent / "data" / "fleet.json"
 PLAN_FIELDS = "id, session_id, session_version, unit, location, status, created"
+
+
+class Unit(Model):
+    id: str = Field(pattern=r"^[A-Z]{3}-\d{2}$")
+    kind: UnitKind
+    base: str
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    status: Literal["libre", "fuera_de_servicio"]
+
+
+@lru_cache
+def fleet() -> dict[str, Unit]:
+    units = [Unit.model_validate(item) for item in json.loads(FLEET_PATH.read_text(encoding="utf-8"))["units"]]
+    by_id = {unit.id: unit for unit in units}
+    if len(by_id) != len(units):
+        raise ValueError("Unidad repetida en la flota")
+    return by_id
+
+
+def distance_km(unit: Unit, latitude: float | None, longitude: float | None) -> float | None:
+    """Great-circle distance between a unit's base and a location. None without coordinates."""
+    if latitude is None or longitude is None:
+        return None
+    lat1, lon1, lat2, lon2 = map(radians, (unit.latitude, unit.longitude, latitude, longitude))
+    h = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2) ** 2
+    return round(2 * 6371 * asin(sqrt(h)), 1)
 
 
 class Dispatch:
@@ -20,6 +54,11 @@ class Dispatch:
                 CREATE TABLE IF NOT EXISTS geo_queries (
                     workspace TEXT, id TEXT, session_id TEXT, session_version INTEGER, place TEXT, candidates TEXT,
                     PRIMARY KEY (workspace, id)
+                );
+                CREATE TABLE IF NOT EXISTS confirmed_places (
+                    workspace TEXT NOT NULL, session_id TEXT NOT NULL, session_version INTEGER NOT NULL,
+                    label TEXT NOT NULL, latitude REAL, longitude REAL,
+                    PRIMARY KEY (workspace, session_id, session_version)
                 );
                 CREATE TABLE IF NOT EXISTS dispatch_plans (
                     workspace TEXT NOT NULL, id TEXT NOT NULL, session_id TEXT NOT NULL,
@@ -44,15 +83,60 @@ class Dispatch:
             return db.execute("SELECT session_version, candidates FROM geo_queries WHERE workspace=? AND id=? AND session_id=?",
                               (key, ident, sid)).fetchone()
 
+    def save_confirmed(self, key, sid, version, label, latitude, longitude):
+        with closing(self.store.connect()) as db, db:
+            db.execute("INSERT OR REPLACE INTO confirmed_places VALUES (?,?,?,?,?,?)",
+                       (key, sid, version, label, latitude, longitude))
+
+    def coordinates(self, db, key, sid, label):
+        """Coordinates of the latest Georef confirmation, if it still names the card's location."""
+        row = db.execute("""SELECT label, latitude, longitude FROM confirmed_places
+                         WHERE workspace=? AND session_id=? ORDER BY session_version DESC LIMIT 1""",
+                         (key, sid)).fetchone()
+        if row and row[0] == label:
+            return row[1], row[2]
+        return None, None
+
+    def busy(self, db, key):
+        return {row[0] for row in db.execute(
+            "SELECT unit FROM dispatch_plans WHERE workspace=? AND status='approved'", (key,))}
+
+    def units(self, db, key, kind=None, status=None, latitude=None, longitude=None):
+        """Typed fleet query: units with their current status and distance to a location."""
+        busy = self.busy(db, key)
+        rows = []
+        for unit in fleet().values():
+            state = "fuera_de_servicio" if unit.status == "fuera_de_servicio" else (
+                "asignada" if unit.id in busy else "libre")
+            if (kind and unit.kind != kind) or (status and state != status):
+                continue
+            rows.append({"id": unit.id, "kind": unit.kind, "base": unit.base, "status": state,
+                         "available": state == "libre", "distance_km": distance_km(unit, latitude, longitude)})
+        return sorted(rows, key=lambda row: (row["distance_km"] is None, row["distance_km"] or 0, row["id"]))
+
+    def list_units(self, key, kind=None, status=None, sid=None):
+        with closing(self.store.connect()) as db:
+            latitude = longitude = None
+            if sid:
+                location = self.location(db, key, sid)
+                if location:
+                    latitude, longitude = self.coordinates(db, key, sid, location)
+            return self.units(db, key, kind, status, latitude, longitude)
+
+    def location(self, db, key, sid):
+        row = db.execute("SELECT snapshot FROM revisions WHERE workspace=? AND session_id=? ORDER BY version DESC LIMIT 1",
+                         (key, sid)).fetchone()
+        if not row:
+            return None
+        entry = Session.model_validate_json(row[0]).card.get(FieldName.incident_place)
+        return entry.value if entry and entry.source == "operator" and entry.value else None
+
     def read(self, key, sid):
         with closing(self.store.connect()) as db:
             db.row_factory = lambda cur, row: dict(zip([col[0] for col in cur.description], row))
             plans = db.execute(f"SELECT {PLAN_FIELDS} FROM dispatch_plans WHERE workspace=? AND session_id=? ORDER BY rowid DESC LIMIT 30",
                                (key, sid)).fetchall()
-            active = db.execute("SELECT unit FROM dispatch_plans WHERE workspace=? AND status='approved'", (key,)).fetchall()
-        busy = {row["unit"] for row in active}
-        return {"plans": plans, "fleet": [{"id": unit, "kind": kind, "available": unit not in busy}
-                                        for unit, kind in FLEET.items()]}
+        return {"plans": plans, "fleet": self.list_units(key, sid=sid)}
 
     def current(self, db, key, sid, expected):
         row = db.execute("SELECT snapshot FROM revisions WHERE workspace=? AND session_id=? ORDER BY version DESC LIMIT 1",
@@ -68,14 +152,15 @@ class Dispatch:
         return location.value
 
     def propose(self, key, sid, version, kind):
+        """Suggest the nearest free unit of the requested kind. Nothing is reserved."""
         with closing(self.store.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             location = self.current(db, key, sid, version)
-            busy = {row[0] for row in db.execute(
-                "SELECT unit FROM dispatch_plans WHERE workspace=? AND status='approved'", (key,))}
-            unit = next((unit for unit, category in FLEET.items() if category == kind and unit not in busy), None)
-            if unit is None:
+            latitude, longitude = self.coordinates(db, key, sid, location)
+            free = self.units(db, key, kind, "libre", latitude, longitude)
+            if not free:
                 raise Conflict("No hay una unidad ficticia disponible de ese tipo.")
+            unit = free[0]["id"]
             row = db.execute("""SELECT id FROM dispatch_plans WHERE workspace=? AND session_id=?
                              AND session_version=? AND unit=? AND status='proposed'""",
                              (key, sid, version, unit)).fetchone()
@@ -103,6 +188,8 @@ class Dispatch:
                 raise Conflict("La transición no está disponible para este plan.")
             if action == "approve":
                 self.current(db, key, sid, version)
+                if fleet()[unit].status == "fuera_de_servicio":
+                    raise Conflict("La unidad está fuera de servicio.")
                 occupied = db.execute("""SELECT 1 FROM dispatch_plans WHERE workspace=? AND status='approved'
                                        AND (unit=? OR session_id=?)""", (key, unit, sid)).fetchone()
                 if occupied:

@@ -34,7 +34,8 @@ def routes(workspace, store, checked):
         return {"enabled": audio_enabled()}
 
     @router.post("/audio/transcribe")
-    async def analyze(request: Request, language: Literal["auto", "es", "en", "fr"] = "auto"):
+    async def analyze(request: Request, language: Literal["auto", "es", "en", "fr"] = "auto",
+                      purpose: Literal["recording", "live"] = "recording"):
         if not audio_enabled():
             raise HTTPException(503, "STT local sin configurar.")
         data = bytearray()
@@ -43,7 +44,7 @@ def routes(workspace, store, checked):
                 raise HTTPException(413, "El audio excede 8 MiB.")
             data.extend(chunk)
         try:
-            return await run_in_threadpool(transcribe, bytes(data), language)
+            return await run_in_threadpool(transcribe, bytes(data), language, purpose)
         except AudioError as exc:
             raise HTTPException(422, str(exc)) from exc
 
@@ -58,10 +59,11 @@ def routes(workspace, store, checked):
         session = checked(key, sid, body.version)
         for i, segment in enumerate(session.audio_segments):
             if segment.id == segment_id:
+                previous = session.model_copy(deep=True)
                 session.audio_segments[i] = segment.model_copy(update={
                     "speaker": body.speaker, "text": body.text, "revision": segment.revision + 1,
                 })
-                return store().save(key, sid, body.version, rebuild(session))
+                return store().save(key, sid, body.version, rebuild(session, previous))
         raise HTTPException(404, "Segmento desconocido.")
 
     return router

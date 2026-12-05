@@ -13,6 +13,8 @@ services:
       ECH_OUTPUT_USD_PER_M: ${ECH_OUTPUT_USD_PER_M:-}
     volumes:
       - calls:/app/var
+    ports:
+      - "127.0.0.1:${ECH_API_PORT:-8000}:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
       interval: 5s
@@ -23,6 +25,7 @@ services:
     command: ["python", "-m", "streamlit", "run", "dashboard.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true", "--browser.gatherUsageStats=false"]
     environment:
       ECH_BACKEND: http://api:8000
+      ECH_PUBLIC_API: ${ECH_PUBLIC_API:-http://localhost:8000}
       ECH_ALLOW_REMOTE: ${ECH_ALLOW_REMOTE:-0}
     ports:
       - "127.0.0.1:8501:8501"

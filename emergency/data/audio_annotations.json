@@ -1,0 +1,1862 @@
+{
+ "dataset": "SoumiaDermouche/multilingual-emergency-calls",
+ "dataset_url": "https://huggingface.co/datasets/SoumiaDermouche/multilingual-emergency-calls",
+ "license": "Etalab Open Licence 2.0 (atribución requerida)",
+ "recording_type": "escenificada con consentimiento",
+ "review_status": "borrador",
+ "method": {
+  "turns": "Número y hablante de cada intervención según la transcripción manual del dataset.",
+  "expected": "Estado incremental después de cada intervención del testigo. Los campos omitidos conservan su valor previo; null expresa desconocido. key_terms son los términos que deben aparecer para considerar correcto un dato crítico.",
+  "timing": "Aproximado: cada turno toma el rango de los segmentos de whisper.cpp medium que contienen palabras alineadas con su texto de referencia. Sin verificación auditiva; null si no hubo alineación.",
+  "quality": "noise, overlap, cut y unintelligible quedan en null hasta una escucha humana.",
+  "flags": {
+   "confirmacion_de_dato_del_operador": "El testigo confirma con un «sí» un dato que propuso el operador.",
+   "incertidumbre": "El testigo duda o no sabe.",
+   "respuesta_depende_de_la_pregunta": "La respuesta sólo se entiende con la pregunta del operador.",
+   "respuesta_no_pertinente": "La respuesta no contesta lo que se preguntó.",
+   "dos_ubicaciones_en_una_frase": "La misma frase ubica al testigo y al incidente.",
+   "lugar_que_no_es_del_incidente": "Se menciona un lugar que no corresponde a un incidente."
+  }
+ },
+ "recordings": [
+  {
+   "id": "espagnol_1.1",
+   "sha256": "1f75207448de4b7632a0973fc895b5bbb367c5526f21f32cae8f72f71b26be94",
+   "duration_ms": 54328,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": true,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 6000,
+     "expected": {
+      "incident": {
+       "value": "incendio",
+       "key_terms": [
+        "incendio"
+       ]
+      },
+      "incident_place": {
+       "value": "el apartamento de al lado",
+       "key_terms": [
+        "apartamento"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 8000,
+     "approx_end_ms": 10000,
+     "expected": {
+      "caller_place": {
+       "value": "Bourg-en-Bresse",
+       "key_terms": [
+        "bourg"
+       ]
+      }
+     }
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 6,
+     "speaker": "caller",
+     "approx_start_ms": 12000,
+     "approx_end_ms": 13000,
+     "expected": {
+      "incident_place": {
+       "value": "rue des Roseaux, Bourg-en-Bresse",
+       "key_terms": [
+        "roseaux"
+       ]
+      }
+     }
+    },
+    {
+     "n": 7,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 8,
+     "speaker": "caller",
+     "approx_start_ms": 14000,
+     "approx_end_ms": 17000,
+     "expected": {
+      "incident_place": {
+       "value": "4 rue des Roseaux, Bourg-en-Bresse",
+       "key_terms": [
+        "roseaux",
+        "4"
+       ]
+      }
+     }
+    },
+    {
+     "n": 9,
+     "speaker": "operator",
+     "approx_start_ms": 17000,
+     "approx_end_ms": 20000
+    },
+    {
+     "n": 10,
+     "speaker": "caller",
+     "approx_start_ms": 20000,
+     "approx_end_ms": 23000,
+     "expected": {}
+    },
+    {
+     "n": 11,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 12,
+     "speaker": "caller",
+     "approx_start_ms": 25000,
+     "approx_end_ms": 27000,
+     "expected": {
+      "incident_place": {
+       "value": "4 rue des Roseaux, primer piso, Bourg-en-Bresse",
+       "key_terms": [
+        "roseaux",
+        "4",
+        "primer"
+       ]
+      }
+     }
+    },
+    {
+     "n": 13,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 14,
+     "speaker": "caller",
+     "approx_start_ms": 30000,
+     "approx_end_ms": 38000,
+     "expected": {
+      "people_affected": {
+       "value": "una o dos personas sin salir, pareja de ancianos",
+       "key_terms": [
+        "ancianos"
+       ]
+      }
+     },
+     "flags": [
+      "incertidumbre"
+     ]
+    },
+    {
+     "n": 15,
+     "speaker": "operator",
+     "approx_start_ms": 38000,
+     "approx_end_ms": 41000
+    },
+    {
+     "n": 16,
+     "speaker": "caller",
+     "approx_start_ms": 41000,
+     "approx_end_ms": 43000,
+     "expected": {
+      "people_affected": {
+       "value": "dos personas sin salir",
+       "key_terms": [
+        "dos"
+       ]
+      }
+     },
+     "flags": [
+      "confirmacion_de_dato_del_operador"
+     ]
+    },
+    {
+     "n": 17,
+     "speaker": "operator",
+     "approx_start_ms": 43000,
+     "approx_end_ms": 46000
+    },
+    {
+     "n": 18,
+     "speaker": "caller",
+     "approx_start_ms": 46000,
+     "approx_end_ms": 51000,
+     "expected": {}
+    },
+    {
+     "n": 19,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    }
+   ]
+  },
+  {
+   "id": "espagnol_1.2",
+   "sha256": "8f8d39a01954a836e59096211ee90f1868e8074e51a3940084546e0bc85037f6",
+   "duration_ms": 20298,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": true,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 2000,
+     "approx_end_ms": 8000,
+     "expected": {
+      "incident": {
+       "value": "humo negro",
+       "key_terms": [
+        "humo"
+       ]
+      },
+      "incident_place": {
+       "value": "tercer piso del edificio de enfrente, Boulevard de Brou",
+       "key_terms": [
+        "brou",
+        "tercer"
+       ]
+      },
+      "caller_place": {
+       "value": "su edificio, enfrente del incidente, Boulevard de Brou",
+       "key_terms": [
+        "brou"
+       ]
+      }
+     },
+     "flags": [
+      "dos_ubicaciones_en_una_frase"
+     ]
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 10000,
+     "approx_end_ms": 13000,
+     "expected": {},
+     "flags": [
+      "incertidumbre"
+     ]
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 6,
+     "speaker": "caller",
+     "approx_start_ms": 15000,
+     "approx_end_ms": 17000,
+     "expected": {
+      "incident_place": {
+       "value": "12 Boulevard de Brou, tercer piso",
+       "key_terms": [
+        "12",
+        "brou"
+       ]
+      }
+     }
+    },
+    {
+     "n": 7,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    }
+   ]
+  },
+  {
+   "id": "espagnol_1.3",
+   "sha256": "49578725dddb9d73ff5193224ae52cc01d8fc0b4090d43784c3fa3321e1c4eb4",
+   "duration_ms": 15495,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": false,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "Sin localidad: el parking queda sin ciudad.",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 6000,
+     "expected": {
+      "incident": {
+       "value": "coche incendiado",
+       "key_terms": [
+        "coche"
+       ]
+      },
+      "incident_place": {
+       "value": "parking del Grand Parc",
+       "key_terms": [
+        "grand",
+        "parc"
+       ]
+      },
+      "vehicles": {
+       "value": "un coche",
+       "key_terms": [
+        "coche"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": 6000,
+     "approx_end_ms": 8000
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 8000,
+     "approx_end_ms": 13000,
+     "expected": {
+      "vehicles": {
+       "value": "un coche y una furgoneta",
+       "key_terms": [
+        "coche",
+        "furgoneta"
+       ]
+      }
+     }
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    }
+   ]
+  },
+  {
+   "id": "espagnol_1.4",
+   "sha256": "1c43e6fd6588562d6811b1852eab69dbfbd9d04b75be2aa8291670cc2e508ca6",
+   "duration_ms": 17097,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": false,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "Plaza sin localidad.",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 10000,
+     "expected": {
+      "incident": {
+       "value": "fuego en la campana que se propaga a las vigas",
+       "key_terms": [
+        "fuego"
+       ]
+      },
+      "caller_place": {
+       "value": "su restaurante en la ciudad medieval",
+       "key_terms": [
+        "medieval"
+       ]
+      },
+      "incident_place": {
+       "value": "restaurante en la ciudad medieval",
+       "key_terms": [
+        "medieval"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": 10000,
+     "approx_end_ms": 14000
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 10000,
+     "approx_end_ms": 14000,
+     "expected": {
+      "incident_place": {
+       "value": "Place de la Halle, ciudad medieval",
+       "key_terms": [
+        "halle"
+       ]
+      }
+     }
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    }
+   ]
+  },
+  {
+   "id": "espagnol_1.5",
+   "sha256": "686a97a52bfb50818e425ffd6680acb42e291fd641bef400508fc996ead32221",
+   "duration_ms": 25677,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": true,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": 0,
+     "approx_end_ms": 25670
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 25670,
+     "expected": {
+      "incident": {
+       "value": "alarma de incendios y humo en la sala de informática",
+       "key_terms": [
+        "humo"
+       ]
+      },
+      "caller_place": {
+       "value": "escuela primaria de Montluel",
+       "key_terms": [
+        "escuela",
+        "montluel"
+       ]
+      },
+      "incident_place": {
+       "value": "sala de informática de la escuela primaria de Montluel",
+       "key_terms": [
+        "informática",
+        "montluel"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": 0,
+     "approx_end_ms": 25670
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 25670,
+     "expected": {}
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": 0,
+     "approx_end_ms": 25670
+    },
+    {
+     "n": 6,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 25670,
+     "expected": {
+      "people_affected": {
+       "value": "ninguno",
+       "key_terms": [
+        "ninguno"
+       ]
+      }
+     },
+     "flags": [
+      "respuesta_depende_de_la_pregunta"
+     ]
+    },
+    {
+     "n": 7,
+     "speaker": "operator",
+     "approx_start_ms": 0,
+     "approx_end_ms": 25670
+    }
+   ]
+  },
+  {
+   "id": "espagnol_2.1",
+   "sha256": "7dc5b5cf87d5b8fb2cc3a1f7525980f02c7a3736e6c0b432884a2521d16bbc51",
+   "duration_ms": 30050,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": true,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": 0,
+     "approx_end_ms": 4480
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 4480,
+     "approx_end_ms": 10320,
+     "expected": {
+      "incident": {
+       "value": "vecino encontrado fallecido tras una caída",
+       "key_terms": [
+        "caída"
+       ]
+      },
+      "incident_place": {
+       "value": "domicilio del vecino",
+       "key_terms": [
+        "domicilio"
+       ]
+      },
+      "people_affected": {
+       "value": "una persona, el vecino",
+       "key_terms": [
+        "vecino"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": 10320,
+     "approx_end_ms": 14080
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 14080,
+     "approx_end_ms": 17600,
+     "expected": {
+      "incident_place": {
+       "value": "3 calle del Molino, Saint-Rémy",
+       "key_terms": [
+        "3",
+        "molino",
+        "saint"
+       ]
+      }
+     }
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": 17600,
+     "approx_end_ms": 20080
+    },
+    {
+     "n": 6,
+     "speaker": "caller",
+     "approx_start_ms": 20080,
+     "approx_end_ms": 24320,
+     "expected": {
+      "people_affected": {
+       "value": "el vecino, con heridas en la cabeza",
+       "key_terms": [
+        "cabeza"
+       ]
+      }
+     }
+    },
+    {
+     "n": 7,
+     "speaker": "operator",
+     "approx_start_ms": 24320,
+     "approx_end_ms": 28560
+    },
+    {
+     "n": 8,
+     "speaker": "caller",
+     "approx_start_ms": 28560,
+     "approx_end_ms": 30050,
+     "expected": {}
+    }
+   ]
+  },
+  {
+   "id": "espagnol_2.2",
+   "sha256": "131962976fb9c760e569ae5e632026ae9007616588075c408b983ab22fdd4b6d",
+   "duration_ms": 43188,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": true,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 10000,
+     "expected": {
+      "incident": {
+       "value": "persona caída a un curso de agua",
+       "key_terms": [
+        "agua"
+       ]
+      },
+      "people_affected": {
+       "value": "una persona",
+       "key_terms": [
+        "persona"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 15000,
+     "expected": {
+      "incident_place": {
+       "value": "río Reyssouze, Bourg-en-Bresse",
+       "key_terms": [
+        "reyssouze",
+        "bourg"
+       ]
+      }
+     }
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": 10000,
+     "approx_end_ms": 15000
+    },
+    {
+     "n": 6,
+     "speaker": "caller",
+     "approx_start_ms": 10000,
+     "approx_end_ms": 15000,
+     "expected": {
+      "incident_place": {
+       "value": "Reyssouze, cerca de un puente, calle Jean Moulin, Bourg-en-Bresse",
+       "key_terms": [
+        "puente",
+        "moulin"
+       ]
+      }
+     }
+    },
+    {
+     "n": 7,
+     "speaker": "operator",
+     "approx_start_ms": 15000,
+     "approx_end_ms": 22000
+    },
+    {
+     "n": 8,
+     "speaker": "caller",
+     "approx_start_ms": 22000,
+     "approx_end_ms": 28000,
+     "expected": {
+      "people_affected": {
+       "value": "una persona bajo el agua, no visible",
+       "key_terms": [
+        "agua"
+       ]
+      }
+     },
+     "flags": [
+      "incertidumbre"
+     ]
+    },
+    {
+     "n": 9,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 10,
+     "speaker": "caller",
+     "approx_start_ms": 22000,
+     "approx_end_ms": 28000,
+     "expected": {},
+     "flags": [
+      "confirmacion_de_dato_del_operador"
+     ]
+    },
+    {
+     "n": 11,
+     "speaker": "operator",
+     "approx_start_ms": 28000,
+     "approx_end_ms": 35000
+    },
+    {
+     "n": 12,
+     "speaker": "caller",
+     "approx_start_ms": 28000,
+     "approx_end_ms": 35000,
+     "expected": {}
+    },
+    {
+     "n": 13,
+     "speaker": "operator",
+     "approx_start_ms": 35000,
+     "approx_end_ms": 43000
+    },
+    {
+     "n": 14,
+     "speaker": "caller",
+     "approx_start_ms": 35000,
+     "approx_end_ms": 43000,
+     "expected": {}
+    }
+   ]
+  },
+  {
+   "id": "espagnol_2.3",
+   "sha256": "31db86c5d7b65463e45dc42b156b5acec825fac94299540552f0ad9b046e6db6",
+   "duration_ms": 31821,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": false,
+    "non_emergency": true,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "Llamada no urgente: el lugar mencionado es el cuartel, no un incidente.",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 11000,
+     "expected": {
+      "incident": {
+       "value": "consulta no urgente sobre un calendario",
+       "key_terms": [
+        "calendario"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": 12000,
+     "approx_end_ms": 18000
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 18000,
+     "approx_end_ms": 22000,
+     "expected": {},
+     "flags": [
+      "lugar_que_no_es_del_incidente"
+     ]
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    }
+   ]
+  },
+  {
+   "id": "espagnol_2.4",
+   "sha256": "b8e3192da1af4c82e04796bab386f8a75212999b07c52e63f9b618dad82b9edd",
+   "duration_ms": 19337,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": true,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": 0,
+     "approx_end_ms": 19000
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 19000,
+     "expected": {
+      "incident": {
+       "value": "señora desplomada que no responde",
+       "key_terms": [
+        "desplom"
+       ]
+      },
+      "incident_place": {
+       "value": "la tienda",
+       "key_terms": [
+        "tienda"
+       ]
+      },
+      "caller_place": {
+       "value": "la tienda",
+       "key_terms": [
+        "tienda"
+       ]
+      },
+      "people_affected": {
+       "value": "una señora",
+       "key_terms": [
+        "señora"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": 0,
+     "approx_end_ms": 19000
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 19000,
+     "expected": {
+      "incident_place": {
+       "value": "Carrefour Market, avenida Jean-Jaurès, Bourg-en-Bresse",
+       "key_terms": [
+        "carrefour",
+        "jaurès"
+       ]
+      },
+      "caller_place": {
+       "value": "Carrefour Market, avenida Jean-Jaurès, Bourg-en-Bresse",
+       "key_terms": [
+        "carrefour",
+        "jaurès"
+       ]
+      }
+     }
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": 0,
+     "approx_end_ms": 19000
+    },
+    {
+     "n": 6,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 19000,
+     "expected": {
+      "people_affected": {
+       "value": "una señora que respira con dificultad",
+       "key_terms": [
+        "dificultad"
+       ]
+      }
+     },
+     "flags": [
+      "respuesta_depende_de_la_pregunta"
+     ]
+    },
+    {
+     "n": 7,
+     "speaker": "operator",
+     "approx_start_ms": 0,
+     "approx_end_ms": 19000
+    },
+    {
+     "n": 8,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 19000,
+     "expected": {}
+    }
+   ]
+  },
+  {
+   "id": "espagnol_2.5",
+   "sha256": "006766934d6b74c8a4370294ab7fa0d99afd5a2dcdb14b37af9e85ce8b0c0bad",
+   "duration_ms": 17163,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": true,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 5000,
+     "expected": {
+      "incident": {
+       "value": "caída en la escalera",
+       "key_terms": [
+        "escalera"
+       ]
+      },
+      "people_affected": {
+       "value": "la abuela",
+       "key_terms": [
+        "abuela"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 7000,
+     "approx_end_ms": 9000,
+     "expected": {
+      "incident_place": {
+       "value": "12 impasse des Tilleuls, Meximieux",
+       "key_terms": [
+        "12",
+        "tilleuls",
+        "meximieux"
+       ]
+      }
+     }
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": 9000,
+     "approx_end_ms": 11000
+    },
+    {
+     "n": 6,
+     "speaker": "caller",
+     "approx_start_ms": 11000,
+     "approx_end_ms": 13000,
+     "expected": {
+      "people_affected": {
+       "value": "la abuela, no puede levantarse",
+       "key_terms": [
+        "abuela"
+       ]
+      }
+     },
+     "flags": [
+      "respuesta_depende_de_la_pregunta"
+     ]
+    },
+    {
+     "n": 7,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    }
+   ]
+  },
+  {
+   "id": "espagnol_2.6",
+   "sha256": "ee1fdae53bb4ee8d8ce7b3c60a66a1fbcb3e4343f3ad231c8fdbae08de9e5d74",
+   "duration_ms": 19218,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": true,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": 0,
+     "approx_end_ms": 19210
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 19210,
+     "expected": {
+      "incident": {
+       "value": "dolor en el pecho",
+       "key_terms": [
+        "pecho"
+       ]
+      },
+      "people_affected": {
+       "value": "el marido",
+       "key_terms": [
+        "marido"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": null,
+     "approx_end_ms": null,
+     "expected": {
+      "incident_place": {
+       "value": "18 calle Michelet, Oyonnax",
+       "key_terms": [
+        "18",
+        "michelet",
+        "oyonnax"
+       ]
+      },
+      "caller_place": {
+       "value": "18 calle Michelet, Oyonnax",
+       "key_terms": [
+        "18",
+        "michelet",
+        "oyonnax"
+       ]
+      }
+     }
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": 0,
+     "approx_end_ms": 19210
+    },
+    {
+     "n": 6,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 19210,
+     "expected": {}
+    },
+    {
+     "n": 7,
+     "speaker": "operator",
+     "approx_start_ms": 0,
+     "approx_end_ms": 19210
+    },
+    {
+     "n": 8,
+     "speaker": "caller",
+     "approx_start_ms": null,
+     "approx_end_ms": null,
+     "expected": {}
+    }
+   ]
+  },
+  {
+   "id": "espagnol_2.7",
+   "sha256": "316521c7dc70281d4aec4ce230d919f32fe9a1fddffa0c544f638dbae64ddf36",
+   "duration_ms": 20247,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": true,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 8000,
+     "expected": {
+      "incident": {
+       "value": "corte con una sierra circular y sangrado",
+       "key_terms": [
+        "sierra"
+       ]
+      },
+      "incident_place": {
+       "value": "el taller",
+       "key_terms": [
+        "taller"
+       ]
+      },
+      "caller_place": {
+       "value": "el taller",
+       "key_terms": [
+        "taller"
+       ]
+      },
+      "people_affected": {
+       "value": "un compañero",
+       "key_terms": [
+        "compañero"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": 8000,
+     "approx_end_ms": 11000
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 8000,
+     "approx_end_ms": 11000,
+     "expected": {
+      "incident_place": {
+       "value": "taller en la zona industrial de Arbent",
+       "key_terms": [
+        "arbent"
+       ]
+      },
+      "caller_place": {
+       "value": "taller en la zona industrial de Arbent",
+       "key_terms": [
+        "arbent"
+       ]
+      }
+     },
+     "flags": [
+      "confirmacion_de_dato_del_operador"
+     ]
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": 11000,
+     "approx_end_ms": 14000
+    },
+    {
+     "n": 6,
+     "speaker": "caller",
+     "approx_start_ms": 14000,
+     "approx_end_ms": 17000,
+     "expected": {}
+    },
+    {
+     "n": 7,
+     "speaker": "operator",
+     "approx_start_ms": 17000,
+     "approx_end_ms": 20000
+    }
+   ]
+  },
+  {
+   "id": "espagnol_2.8",
+   "sha256": "71ff0cc685b7157bd122b3210615425e64d435587a88167c57a8a8056cc44e05",
+   "duration_ms": 17514,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": true,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 9000,
+     "expected": {
+      "incident": {
+       "value": "picaduras de avispa",
+       "key_terms": [
+        "avispa"
+       ]
+      },
+      "people_affected": {
+       "value": "el hijo",
+       "key_terms": [
+        "hijo"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 11000,
+     "approx_end_ms": 13000,
+     "expected": {
+      "incident_place": {
+       "value": "Parc des Oiseaux, cerca de la entrada",
+       "key_terms": [
+        "oiseaux",
+        "entrada"
+       ]
+      },
+      "caller_place": {
+       "value": "Parc des Oiseaux, cerca de la entrada",
+       "key_terms": [
+        "oiseaux",
+        "entrada"
+       ]
+      }
+     },
+     "flags": [
+      "confirmacion_de_dato_del_operador"
+     ]
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    }
+   ]
+  },
+  {
+   "id": "espagnol_2.9",
+   "sha256": "8cea63a114cbcd25376678c115a3fe4d53d3bbadc25fa9ef766122cf63aef973",
+   "duration_ms": 18780,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": false,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "Calle y altura sin localidad.",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 8000,
+     "expected": {
+      "incident": {
+       "value": "caída en las escaleras con el tobillo hinchado",
+       "key_terms": [
+        "tobillo"
+       ]
+      },
+      "people_affected": {
+       "value": "la persona que llama",
+       "key_terms": [
+        "llama"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 10000,
+     "approx_end_ms": 12000,
+     "expected": {
+      "incident_place": {
+       "value": "15 calle Pasteur",
+       "key_terms": [
+        "15",
+        "pasteur"
+       ]
+      },
+      "caller_place": {
+       "value": "15 calle Pasteur",
+       "key_terms": [
+        "15",
+        "pasteur"
+       ]
+      }
+     }
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 6,
+     "speaker": "caller",
+     "approx_start_ms": 16000,
+     "approx_end_ms": 18000,
+     "expected": {}
+    }
+   ]
+  },
+  {
+   "id": "espagnol_2.10",
+   "sha256": "7aa131534def8ed93267fe40a9007fbaff20cfa9d49c0a9871dfa211e4fdc988",
+   "duration_ms": 16508,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": true,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "Punto de referencia en lugar de dirección.",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 7000,
+     "expected": {
+      "incident": {
+       "value": "rodilla torcida durante una caminata",
+       "key_terms": [
+        "rodilla"
+       ]
+      },
+      "caller_place": {
+       "value": "sendero GR9",
+       "key_terms": [
+        "gr9"
+       ]
+      },
+      "incident_place": {
+       "value": "sendero GR9",
+       "key_terms": [
+        "gr9"
+       ]
+      },
+      "people_affected": {
+       "value": "un amigo",
+       "key_terms": [
+        "amigo"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 7000,
+     "expected": {
+      "incident_place": {
+       "value": "GR9, cerca de la Croix du Colombier",
+       "key_terms": [
+        "colombier"
+       ]
+      },
+      "caller_place": {
+       "value": "GR9, cerca de la Croix du Colombier",
+       "key_terms": [
+        "colombier"
+       ]
+      }
+     }
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 6,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 7000,
+     "expected": {}
+    }
+   ]
+  },
+  {
+   "id": "espagnol_3.1",
+   "sha256": "2034a275c52437634baf580788c0244bf86b1b58adb9eee55fba1512195d92eb",
+   "duration_ms": 38267,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": true,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 7000,
+     "expected": {
+      "incident": {
+       "value": "accidente de tránsito",
+       "key_terms": [
+        "accidente"
+       ]
+      },
+      "incident_place": {
+       "value": "carretera de Valence, justo después de la rotonda",
+       "key_terms": [
+        "valence",
+        "rotonda"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": 7000,
+     "approx_end_ms": 11000,
+     "expected": {
+      "incident": {
+       "value": "vehículo chocado contra un árbol y en llamas",
+       "key_terms": [
+        "árbol"
+       ]
+      },
+      "vehicles": {
+       "value": "un vehículo",
+       "key_terms": [
+        "vehículo"
+       ]
+      }
+     },
+     "flags": [
+      "respuesta_no_pertinente"
+     ]
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 6,
+     "speaker": "caller",
+     "approx_start_ms": 13000,
+     "approx_end_ms": 20000,
+     "expected": {
+      "people_affected": {
+       "value": "dos víctimas: una consciente y otra atrapada",
+       "key_terms": [
+        "dos"
+       ]
+      }
+     }
+    },
+    {
+     "n": 7,
+     "speaker": "operator",
+     "approx_start_ms": 20000,
+     "approx_end_ms": 23000
+    },
+    {
+     "n": 8,
+     "speaker": "caller",
+     "approx_start_ms": 23000,
+     "approx_end_ms": 29000,
+     "expected": {}
+    },
+    {
+     "n": 9,
+     "speaker": "operator",
+     "approx_start_ms": 30000,
+     "approx_end_ms": 34000
+    },
+    {
+     "n": 10,
+     "speaker": "caller",
+     "approx_start_ms": 35000,
+     "approx_end_ms": 37000,
+     "expected": {}
+    }
+   ]
+  },
+  {
+   "id": "espagnol_3.2",
+   "sha256": "8dfcc04a602687d83c2928daf9844de6ca34092f195e1c52c38e23343016eeda",
+   "duration_ms": 35979,
+   "language": {
+    "caller": "es",
+    "operator": "fr"
+   },
+   "quality": {
+    "bilingual": true,
+    "locatable": true,
+    "non_emergency": false,
+    "noise": null,
+    "overlap": null,
+    "cut": null,
+    "unintelligible": null
+   },
+   "notes": "",
+   "turns": [
+    {
+     "n": 1,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 2,
+     "speaker": "caller",
+     "approx_start_ms": 0,
+     "approx_end_ms": 17000,
+     "expected": {
+      "incident": {
+       "value": "motociclista atropellado por un coche",
+       "key_terms": [
+        "atropell"
+       ]
+      },
+      "incident_place": {
+       "value": "cerca del mercado de Carré Amiot",
+       "key_terms": [
+        "carré",
+        "amiot"
+       ]
+      },
+      "vehicles": {
+       "value": "una moto y un coche",
+       "key_terms": [
+        "coche"
+       ]
+      },
+      "people_affected": {
+       "value": "un hombre en el suelo que no responde",
+       "key_terms": [
+        "hombre"
+       ]
+      }
+     }
+    },
+    {
+     "n": 3,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 4,
+     "speaker": "caller",
+     "approx_start_ms": null,
+     "approx_end_ms": null,
+     "expected": {},
+     "flags": [
+      "incertidumbre"
+     ]
+    },
+    {
+     "n": 5,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 6,
+     "speaker": "caller",
+     "approx_start_ms": 20000,
+     "approx_end_ms": 21000,
+     "expected": {},
+     "flags": [
+      "incertidumbre"
+     ]
+    },
+    {
+     "n": 7,
+     "speaker": "operator",
+     "approx_start_ms": 26000,
+     "approx_end_ms": 27000
+    },
+    {
+     "n": 8,
+     "speaker": "caller",
+     "approx_start_ms": 26000,
+     "approx_end_ms": 27000,
+     "expected": {
+      "people_affected": {
+       "value": "un hombre en el suelo que respira",
+       "key_terms": [
+        "respira"
+       ]
+      }
+     }
+    },
+    {
+     "n": 9,
+     "speaker": "operator",
+     "approx_start_ms": null,
+     "approx_end_ms": null
+    },
+    {
+     "n": 10,
+     "speaker": "caller",
+     "approx_start_ms": 33000,
+     "approx_end_ms": 34000,
+     "expected": {}
+    }
+   ]
+  }
+ ]
+}

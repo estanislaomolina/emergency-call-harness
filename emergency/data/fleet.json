@@ -1,0 +1,13 @@
+{
+  "note": "Flota ficticia del ejercicio. Las bases usan coordenadas de ciudades públicas sólo para calcular distancias.",
+  "units": [
+    {"id": "AMB-01", "kind": "ambulancia", "base": "Base Centro", "latitude": -31.4135, "longitude": -64.1811, "status": "libre"},
+    {"id": "AMB-02", "kind": "ambulancia", "base": "Base Laguna", "latitude": -35.5750, "longitude": -58.0090, "status": "libre"},
+    {"id": "AMB-03", "kind": "ambulancia", "base": "Base Cerro", "latitude": -29.4130, "longitude": -66.8560, "status": "fuera_de_servicio"},
+    {"id": "BOM-01", "kind": "bomberos", "base": "Base Centro", "latitude": -31.4135, "longitude": -64.1811, "status": "libre"},
+    {"id": "BOM-02", "kind": "bomberos", "base": "Base Cerro", "latitude": -29.4130, "longitude": -66.8560, "status": "libre"},
+    {"id": "PAT-01", "kind": "patrulla", "base": "Base Laguna", "latitude": -35.5750, "longitude": -58.0090, "status": "libre"},
+    {"id": "PAT-02", "kind": "patrulla", "base": "Base Viñedo", "latitude": -32.8895, "longitude": -68.8458, "status": "libre"},
+    {"id": "PAT-03", "kind": "patrulla", "base": "Base Río", "latitude": -32.9468, "longitude": -60.6393, "status": "libre"}
+  ]
+}

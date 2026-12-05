@@ -1,0 +1,36 @@
+{
+ "direcciones": [
+  {
+   "nomenclatura": "CALLE DEL VIENTO 5, La Rioja, Capital, La Rioja",
+   "calle": {
+    "categoria": "CALLE",
+    "id": "460140100002660",
+    "nombre": "CALLE DEL VIENTO"
+   },
+   "altura": {
+    "unidad": null,
+    "valor": 5
+   },
+   "ubicacion": {
+    "lat": null,
+    "lon": null
+   }
+  },
+  {
+   "nomenclatura": "VIENTO BLANCO 5, La Rioja, Capital, La Rioja",
+   "calle": {
+    "categoria": "CALLE",
+    "id": "460140100010700",
+    "nombre": "VIENTO BLANCO"
+   },
+   "altura": {
+    "unidad": null,
+    "valor": 5
+   },
+   "ubicacion": {
+    "lat": null,
+    "lon": null
+   }
+  }
+ ]
+}

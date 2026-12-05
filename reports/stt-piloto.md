@@ -22,3 +22,25 @@ Con el mismo motor y castellano como idioma de entrada, las 17 grabaciones escen
 ```sh
 python -m scripts.audio_pilot --all-spanish --language es --output reports/local/stt-17-es.json
 ```
+
+
+## Comparación de modelos y error del testigo
+
+El 2026-12-05 se repitió la corrida sobre las 17 grabaciones con [whisper.cpp b5907](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907) compilado en un Apple M4, sólo CPU (`-ng`), cuatro hilos y castellano como idioma de entrada. Además del WER sobre la referencia completa, se informa el **WER del testigo**: la hipótesis completa se alinea con la referencia completa y cada edición se imputa al hablante de la palabra de referencia que toca. Una inserción se imputa al hablante de la palabra de referencia anterior. Con este criterio, el francés del operador deja de pesar sobre el error de lo que dice el testigo, que es la entrada de la Carta de Llamada.
+
+| Modelo | SHA-256 (prefijo) | WER total | WER del testigo | Tiempo mediano |
+|---|---|---:|---:|---:|
+| base | `60ed5bc3` | 73,14 % (915/1.251) | 48,65 % (289/594) | 1,54 s |
+| small | `1be3a9b2` | 63,95 % (800/1.251) | 37,37 % (222/594) | 2,82 s |
+| medium | `6c14d5ad` | 60,91 % (762/1.251) | **25,93 %** (154/594) | 8,90 s |
+
+La corrida base reproduce la cifra anterior (913 ediciones con otra compilación). Medium reduce a la mitad el error del testigo respecto de base y se adopta para el audio grabado. Por latencia, la voz en vivo puede usar small mediante `ECH_WHISPER_MODEL_LIVE`. Hay casos atípicos: con medium, `espagnol_1.5` queda en 85,71 % y `espagnol_2.10` en 69,23 %. Whisper con idioma fijo en castellano traduce parte de las intervenciones en francés del operador; eso explica la mayor parte del error total y no afecta al WER del testigo.
+
+En Docker, sobre el mismo equipo (imagen arm64 con opciones de CPU conservadoras), la muestra `espagnol_1.3` de 15,5 s tardó 20,3 s con medium y 5,3 s con small, incluida la petición HTTP.
+
+```sh
+python -m scripts.audio_pilot --all-spanish --language es --model ggml-medium.bin \
+  --segments-dir reports/local/segments-medium --output reports/local/stt-17-medium.json
+```
+
+Resultados por grabación: [base](stt-17-base.json), [small](stt-17-small.json), [medium](stt-17-medium.json). Los segmentos transcriptos quedan en `reports/local/`, fuera del control de versiones.

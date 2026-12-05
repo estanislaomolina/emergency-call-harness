@@ -11,6 +11,8 @@ from emergency.contracts import LABELS
 
 st.set_page_config(page_title="Emergency Call Harness", layout="wide")
 BASE = os.getenv("ECH_BACKEND", "http://127.0.0.1:8000").rstrip("/")
+# Address of the same API as seen from the operator's browser (voice page).
+PUBLIC_API = os.getenv("ECH_PUBLIC_API", "http://localhost:8000").rstrip("/")
 if "workspace" not in st.session_state:
     st.session_state.workspace = secrets.token_urlsafe(32)
 
@@ -39,7 +41,9 @@ def show_card(state):
             segment_list = state.get("audio_segments", [])
             if segment_list and entry["turn"]:
                 segment = segment_list[entry["turn"] - 1]
-                st.caption(f"Segmento {segment['id']} · {segment['start_ms']/1000:.1f}–{segment['end_ms']/1000:.1f} s · {entry['quote']}")
+                revision = entry.get("segment_revision") or segment["revision"]
+                st.caption(f"Segmento {segment['id']} · revisión {revision} · "
+                           f"{segment['start_ms']/1000:.1f}–{segment['end_ms']/1000:.1f} s · {entry['quote']}")
             else:
                 st.caption(f"Turno {entry['turn']} · {entry['quote']}")
 
@@ -68,6 +72,8 @@ def show_skill(sid, state):
     skill = api("GET", f"/sessions/{sid}/skill")
     if skill:
         st.link_button(f"NENA § {skill['section']} · {skill['title']}", skill["source"])
+        if skill["path"]:
+            st.caption("Recorrido de skills · " + " · ".join(skill["path"]) + f" · {skill['version']}")
 
 
 def play_local_voice(text, mic_enabled):
@@ -254,23 +260,40 @@ if page == "Despacho simulado":
         if entry.get("source") == "operator" and entry.get("value"):
             st.caption("Confirmada por el operador")
         places = api("GET", "/cad/places")
-        place = st.selectbox("Dirección pública de prueba", places, format_func=places.get)
-        key = (sid, state["version"], place)
+        source = st.radio("Consulta", ["card", "test"], horizontal=True, format_func=lambda v: {
+            "card": "Ubicación de la carta", "test": "Dirección pública de prueba"}[v])
+        place = None
+        if source == "test":
+            place = st.selectbox("Dirección pública de prueba", places,
+                                 format_func=lambda p: places[p]["query"]["direccion"] + (
+                                     f" · {places[p]['query'].get('provincia', '').title()}" if places[p]["query"].get("provincia") else ""))
+        st.caption("Sólo se envían a Georef direcciones de la lista de prueba, nunca el texto de la llamada.")
+        key = (sid, state["version"], source, place)
         if st.button("Buscar en Georef"):
-            query = api("POST", f"/cad/{sid}/georef", json={"version":state["version"],"place":place})
+            body = {"version": state["version"]}
+            if place:
+                body["place"] = place
+            query = api("POST", f"/cad/{sid}/georef", json=body)
             st.session_state.geo_result = (key, query)
         saved = st.session_state.get("geo_result")
         if saved and saved[0] == key:
             query = saved[1]
             candidates = query["candidates"]
+            reasons = {"sin_candidatos": "sin candidatos", "nombre_distinto": "ningún candidato tiene el mismo nombre de calle",
+                       "varios_lugares": "la dirección existe en varios lugares", "nombres_parecidos": "hay calles con nombres parecidos",
+                       "sin_localidad": "la consulta no indica localidad"}
+            label = {"none": "Sin resultados", "single": "Un candidato", "ambiguous": "Resultado ambiguo"}[query["status"]]
+            st.caption(f"{label} · " + ", ".join(reasons[r] for r in query["reasons"]) if query["reasons"] else label)
             if not candidates:
-                st.info("Georef no devolvió candidatos para esta dirección.")
+                st.info("Georef no devolvió candidatos. Confirmá la ubicación manualmente.")
             else:
                 index = st.selectbox("Candidato de Georef", range(len(candidates)),
-                                     format_func=lambda i: candidates[i]["label"])
+                                     format_func=lambda i: candidates[i]["label"] + ("" if candidates[i]["street_match"] else " · otro nombre de calle"))
                 candidate = candidates[index]
                 if candidate["latitude"] is not None and candidate["longitude"] is not None:
                     st.caption(f"{candidate['latitude']:.5f}, {candidate['longitude']:.5f}")
+                else:
+                    st.caption("Sin coordenadas: la distancia de las unidades no se calcula.")
                 if st.button("Confirmar candidato"):
                     api("POST", f"/cad/{sid}/location",
                         json={"version":state["version"],"query_id":query["id"],"index":index})
@@ -280,9 +303,11 @@ if page == "Despacho simulado":
             edit_card(sid, state)
     with right:
         st.subheader("Flota del ejercicio")
-        for unit in result["fleet"]:
-            availability = "Disponible" if unit["available"] else "Ocupada"
-            st.text(f"{unit['id']} · {availability}")
+        labels_status = {"libre": "Libre", "asignada": "Asignada", "fuera_de_servicio": "Fuera de servicio"}
+        st.table([{"Unidad": unit["id"], "Tipo": unit["kind"], "Base": unit["base"],
+                   "Estado": labels_status[unit["status"]],
+                   "Distancia": f"{unit['distance_km']:.1f} km" if unit["distance_km"] is not None else "—"}
+                  for unit in result["fleet"]])
         kind = st.selectbox("Tipo de unidad ficticia", ["ambulancia", "bomberos", "patrulla"])
         if st.button("Proponer asignación", disabled=not (entry.get("value") and entry.get("source") == "operator")):
             api("POST", f"/cad/{sid}/plans", json={"version":state["version"],"kind":kind})
@@ -376,6 +401,10 @@ with left:
     st.subheader("Conversación")
     show_turns(state)
     show_skill(sid, state)
+    if st.button("Simular corte y reconexión"):
+        api("POST", f"/sessions/{sid}/reconnect", json={"version": state["version"]})
+        st.rerun()
+    st.link_button("Abrir llamada por voz", f"{PUBLIC_API}/voice#ws={quote(st.session_state.workspace)}&sid={quote(sid)}")
     channel = st.radio("Entrada del operador", ["Texto", "Micrófono"], horizontal=True)
     if channel == "Micrófono":
         voice_turn(sid, state)

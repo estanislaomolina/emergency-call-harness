@@ -1,0 +1,84 @@
+{
+ "direcciones": [
+  {
+   "nomenclatura": "ZONDA SUR 20, Rawson, Rawson, San Juan",
+   "calle": {
+    "categoria": "CALLE",
+    "id": "700770100003390",
+    "nombre": "ZONDA SUR"
+   },
+   "altura": {
+    "unidad": null,
+    "valor": 20
+   },
+   "ubicacion": {
+    "lat": null,
+    "lon": null
+   }
+  },
+  {
+   "nomenclatura": "DEL SUR 20, 9 de Abril, Esteban Echeverría, Buenos Aires",
+   "calle": {
+    "categoria": "CALLE",
+    "id": "062600100501900",
+    "nombre": "DEL SUR"
+   },
+   "altura": {
+    "unidad": null,
+    "valor": 20
+   },
+   "ubicacion": {
+    "lat": null,
+    "lon": null
+   }
+  },
+  {
+   "nomenclatura": "SUR 20, Huerta Grande, Punilla, Córdoba",
+   "calle": {
+    "categoria": "CALLE",
+    "id": "140911000001030",
+    "nombre": "SUR"
+   },
+   "altura": {
+    "unidad": null,
+    "valor": 20
+   },
+   "ubicacion": {
+    "lat": null,
+    "lon": null
+   }
+  },
+  {
+   "nomenclatura": "SANDWICH DEL SUR 20, San Salvador de Jujuy, Dr. Manuel Belgrano, Jujuy",
+   "calle": {
+    "categoria": "CALLE",
+    "id": "380210600011205",
+    "nombre": "SANDWICH DEL SUR"
+   },
+   "altura": {
+    "unidad": null,
+    "valor": 20
+   },
+   "ubicacion": {
+    "lat": null,
+    "lon": null
+   }
+  },
+  {
+   "nomenclatura": "APOSTOLES SUR 20, Oberá, Oberá, Misiones",
+   "calle": {
+    "categoria": "CALLE",
+    "id": "540910800000192",
+    "nombre": "APOSTOLES SUR"
+   },
+   "altura": {
+    "unidad": null,
+    "valor": 20
+   },
+   "ubicacion": {
+    "lat": null,
+    "lon": null
+   }
+  }
+ ]
+}

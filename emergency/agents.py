@@ -33,6 +33,20 @@ QUESTIONS = {
 }
 
 
+CALLER_PROMPT = ("Respondé como testigo ficticio. Contestá sólo lo preguntado con los hechos disponibles. "
+                 "Si lo desconocés, decilo.")
+
+
+def split_ready(text):
+    """Split finished sentences off a growing buffer. The last item is the unfinished rest."""
+    parts = re.split(r"(?<=[.!?…])\s+", text)
+    return parts
+
+
+def sentences(text):
+    return [part.strip() for part in re.split(r"(?<=[.!?…])\s+", text) if part.strip()]
+
+
 def words(text):
     plain = unicodedata.normalize("NFKD", text.casefold())
     return set(re.findall(r"[a-z0-9]+", "".join(c for c in plain if not unicodedata.combining(c))))
@@ -144,8 +158,72 @@ class Agents:
     def reply(self, witness: Witness, turns: list[Turn], question: str):
         if self.provider == "offline":
             return offline_reply(witness, question)
-        return self.call("caller", "Respondé como testigo ficticio. Contestá sólo lo preguntado con los hechos disponibles. Si lo desconocés, decilo.",
+        return self.call("caller", CALLER_PROMPT,
                          {"ficha": witness.model_dump(), "historial": [t.model_dump() for t in turns], "pregunta": question}, Reply).text
+
+    def reply_stream(self, witness: Witness, turns: list[Turn], question: str):
+        """Yield the witness answer sentence by sentence.
+
+        Closing the generator early closes the HTTP stream to the provider, which cancels the
+        generation. Only the complete answer is validated against the Reply contract.
+        """
+        if self.provider == "offline":
+            yield from sentences(offline_reply(witness, question))
+            return
+        key, url, model = (os.environ.get(name) for name in ("ECH_API_KEY", "ECH_API_URL", "ECH_MODEL"))
+        if not all((key, url, model)):
+            raise ProviderError("El proveedor remoto requiere URL, modelo y clave en el servidor.")
+        body = {"model": model, "stream": True, "stream_options": {"include_usage": True},
+                "max_tokens": 180, "temperature": 0, "messages": [
+                    {"role": "system", "content": CALLER_PROMPT + " Respondé con texto breve, sin formato."},
+                    {"role": "user", "content": json.dumps({"ficha": witness.model_dump(),
+                                                            "historial": [t.model_dump() for t in turns],
+                                                            "pregunta": question}, ensure_ascii=False)}]}
+        start = perf_counter()
+        first = None
+        usage = {}
+        text, pending = "", ""
+        status = "cancelled"
+        try:
+            with httpx.stream("POST", url, headers={"Authorization": f"Bearer {key}"}, json=body,
+                              timeout=float(os.getenv("ECH_TIMEOUT_SECONDS", "45"))) as response:
+                response.raise_for_status()
+                for line in response.iter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if data == "[DONE]":
+                        break
+                    chunk = json.loads(data)
+                    usage = chunk.get("usage") or usage
+                    choices = chunk.get("choices") or []
+                    delta = (choices[0].get("delta") or {}).get("content") if choices else None
+                    if not delta:
+                        continue
+                    if first is None:
+                        first = perf_counter()
+                    text, pending = text + delta, pending + delta
+                    *ready, pending = split_ready(pending)
+                    yield from ready
+            if pending.strip():
+                yield pending.strip()
+            try:
+                Reply(text=text.strip())
+            except ValueError as exc:
+                status = "invalid_output"
+                raise ProviderError("La respuesta del testigo no respetó el contrato.") from exc
+            status = "ok"
+        except httpx.HTTPError as exc:
+            status = "transport_error"
+            logging.getLogger(__name__).warning("model_transport_error role=caller type=%s", type(exc).__name__)
+            raise ProviderError("Falló el proveedor en la etapa caller. Se puede reintentar el turno.") from exc
+        except (ValueError, KeyError, TypeError, IndexError) as exc:
+            status = "invalid_output"
+            raise ProviderError("El proveedor devolvió un fragmento inválido.") from exc
+        finally:
+            self.record("caller", "stream_caller", status, start, {"usage": usage})
+            if first is not None:
+                self.traces[-1].detail = f"first_token_ms={round((first - start) * 1000, 2)}"
 
     def extract(self, turns):
         if self.provider == "offline":

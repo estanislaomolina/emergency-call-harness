@@ -1,0 +1,74 @@
+{
+  "version": "nena-intake-es-v2",
+  "source": "https://cdn.ymaws.com/www.nena.org/resource/resmgr/standards/standards1/NENA-STA-020.2-2026_911CallP.pdf",
+  "scope": "Captura, verificación y aclaración de información en un ejercicio ficticio. Sin priorización ni indicaciones clínicas.",
+  "root": "incident",
+  "nodes": [
+    {
+      "id": "reconnect",
+      "title": "Reconexión de la llamada",
+      "section": "5.2 y 5.4",
+      "summary": "La llamada se cortó y el testigo volvió a comunicarse.",
+      "priority": 1,
+      "when": {"reconnected": true},
+      "requires": ["incident_place"],
+      "guidance": "La llamada se cortó y el testigo volvió a comunicarse. Confirmá que se trata del mismo incidente y pedí que repita el lugar donde ocurrió.",
+      "transitions": ["verify", "location", "incident", "contradiction", "speaker", "exit"]
+    },
+    {
+      "id": "speaker",
+      "title": "Revisar un segmento ambiguo",
+      "section": "5.2 y 5.5.5",
+      "summary": "Hay segmentos de audio sin hablante identificado.",
+      "priority": 2,
+      "when": {"unknown_speaker": true},
+      "requires": [],
+      "guidance": "Revisá el audio e identificá quién habla antes de incorporar ese dato.",
+      "transitions": ["incident", "location", "verify", "contradiction", "reconnect", "exit"]
+    },
+    {
+      "id": "contradiction",
+      "title": "Aclarar información contradictoria",
+      "section": "5.2.1",
+      "summary": "El testigo cambió o retiró un dato que ya había dado.",
+      "priority": 3,
+      "when": {"contradiction": true},
+      "requires": ["{field}"],
+      "guidance": "El testigo cambió el dato «{label}». Pedí que confirme cuál es el valor correcto y si lo está viendo en este momento.",
+      "transitions": ["incident", "location", "verify", "reconnect", "speaker", "exit"]
+    },
+    {
+      "id": "incident",
+      "title": "Identificar el incidente",
+      "section": "5.2",
+      "summary": "Todavía no se sabe qué ocurrió.",
+      "priority": 4,
+      "when": {"field_missing": "incident"},
+      "requires": ["incident"],
+      "guidance": "¿Qué pasó en el lugar del incidente?",
+      "transitions": ["location", "verify", "contradiction", "reconnect", "speaker", "exit"]
+    },
+    {
+      "id": "location",
+      "title": "Aclarar la ubicación",
+      "section": "5.2 y 5.7.1",
+      "summary": "Falta el lugar del incidente.",
+      "priority": 5,
+      "when": {"field_missing": "incident_place"},
+      "requires": ["incident_place"],
+      "guidance": "¿Dónde ocurrió el incidente? Podés indicar localidad, calle y altura o cruce.",
+      "transitions": ["verify", "incident", "contradiction", "reconnect", "speaker", "exit"]
+    },
+    {
+      "id": "verify",
+      "title": "Verificar la ubicación",
+      "section": "5.2.1",
+      "summary": "El lugar del incidente fue propuesto pero el operador no lo confirmó.",
+      "priority": 6,
+      "when": {"field_unconfirmed": "incident_place"},
+      "requires": ["incident_place"],
+      "guidance": "¿Podés repetir o confirmar el lugar donde ocurrió el incidente?",
+      "transitions": ["location", "incident", "contradiction", "reconnect", "speaker", "exit"]
+    }
+  ]
+}

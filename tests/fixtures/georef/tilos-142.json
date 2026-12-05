@@ -1,0 +1,84 @@
+{
+ "direcciones": [
+  {
+   "nomenclatura": "LOS TILOS 142, Cruz de Piedra, Maipú, Mendoza",
+   "calle": {
+    "categoria": "CALLE",
+    "id": "500700300002665",
+    "nombre": "LOS TILOS"
+   },
+   "altura": {
+    "unidad": null,
+    "valor": 142
+   },
+   "ubicacion": {
+    "lat": null,
+    "lon": null
+   }
+  },
+  {
+   "nomenclatura": "DE LOS TILOS 142, Mar de Cobo, Mar Chiquita, Buenos Aires",
+   "calle": {
+    "categoria": "CALLE",
+    "id": "065180500000145",
+    "nombre": "DE LOS TILOS"
+   },
+   "altura": {
+    "unidad": null,
+    "valor": 142
+   },
+   "ubicacion": {
+    "lat": null,
+    "lon": null
+   }
+  },
+  {
+   "nomenclatura": "LOS TILOS 142, Villa Nueva, General San Martín, Córdoba",
+   "calle": {
+    "categoria": "CALLE",
+    "id": "140421800000755",
+    "nombre": "LOS TILOS"
+   },
+   "altura": {
+    "unidad": null,
+    "valor": 142
+   },
+   "ubicacion": {
+    "lat": null,
+    "lon": null
+   }
+  },
+  {
+   "nomenclatura": "LOS TILOS 142, Ubajay, Colón, Entre Ríos",
+   "calle": {
+    "categoria": "CALLE",
+    "id": "300081000000210",
+    "nombre": "LOS TILOS"
+   },
+   "altura": {
+    "unidad": null,
+    "valor": 142
+   },
+   "ubicacion": {
+    "lat": null,
+    "lon": null
+   }
+  },
+  {
+   "nomenclatura": "LOS TILOS 142, Crespo, Paraná, Entre Ríos",
+   "calle": {
+    "categoria": "CALLE",
+    "id": "300840700000850",
+    "nombre": "LOS TILOS"
+   },
+   "altura": {
+    "unidad": null,
+    "valor": 142
+   },
+   "ubicacion": {
+    "lat": null,
+    "lon": null
+   }
+  }
+ ]
+}

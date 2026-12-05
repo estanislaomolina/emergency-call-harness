@@ -49,6 +49,8 @@ class Entry(Model):
     source: Literal["extractor", "operator"]
     turn: int | None = None
     quote: str | None = None
+    segment_id: int | None = None
+    segment_revision: int | None = None
 
 
 class Trace(Model):

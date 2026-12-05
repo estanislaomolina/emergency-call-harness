@@ -24,3 +24,15 @@ El 2026-12-04 descargamos en memoria tres MP3 consentidos de Multilingual Emerge
 ## Verificación de permisos de llamadas espontáneas
 
 La [API pública de Kaggle](https://www.kaggle.com/api/v1/datasets/view/louisteitelbaum/911-recordings) devuelve `licenseName: Unknown` para 911 Recordings. La [API de GitHub](https://api.github.com/repos/n8maxey/911project) devuelve `license: null` para el repositorio espejo. Estas consultas no establecen condiciones documentadas de uso para los audios originales. No se incorporaron audios de esas colecciones. El piloto conserva la fuente escenificada consentida y sus métricas.
+
+## Anotación de las 17 grabaciones
+
+Revisión: 2026-12-05. **Estado: borrador pendiente de revisión humana.** El archivo [audio_annotations.json](../emergency/data/audio_annotations.json) cubre las 17 grabaciones escenificadas con testigo hispanohablante: 137 intervenciones, 64 de ellas del testigo. Cada registro incluye ID, SHA-256, duración medida con FFprobe, idioma por hablante, licencia y atribución de la fuente. El esquema y su validación están en [annotations.py](../emergency/annotations.py).
+
+- **Turnos.** Número y hablante de cada intervención, según la transcripción manual del dataset. El repositorio no copia el texto de las transcripciones.
+- **Estado esperado.** Después de cada intervención del testigo se anotan los cambios en los cinco campos de la carta. Cada valor lleva `key_terms`: los términos que tienen que aparecer para considerar correcto un dato crítico, como calle, altura o localidad. Esto permite medir errores de dirección sin depender de la redacción.
+- **Indicadores por turno.** Incertidumbre (5), confirmación con un «sí» de un dato propuesto por el operador (4), respuesta que sólo se entiende con la pregunta (3), dos ubicaciones en una frase (1), lugar que no es del incidente (1) y respuesta no pertinente (1).
+- **Calidad.** Trece llamadas quedan localizables con la información dada y una es una consulta no urgente. Ruido, solapamiento, cortes y fragmentos ininteligibles quedan en `null` hasta una escucha humana.
+- **Tiempos.** Son aproximados: cada turno toma el rango de los segmentos de whisper.cpp medium que contienen palabras alineadas con su referencia. 61 de las 64 intervenciones del testigo obtuvieron un rango. La mayoría de las intervenciones del operador quedan sin rango, porque el STT con idioma castellano tradujo el francés. Los rangos no se verificaron escuchando el audio.
+
+Los estados esperados y los indicadores son una primera versión preparada a partir de la transcripción de referencia. Antes de usarlos para informar resultados, el equipo debe escuchar cada grabación, confirmar o corregir los valores, completar los campos de calidad y cambiar `review_status` a `revisado`. Para recalcular tiempos y duraciones sin tocar las anotaciones, usar `python -m scripts.annotation_timing --segments-dir reports/local/segments-medium`.

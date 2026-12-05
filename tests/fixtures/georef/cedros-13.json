@@ -1,0 +1,20 @@
+{
+ "direcciones": [
+  {
+   "nomenclatura": "LOS CEDROS 13, Chascomús, Chascomús, Buenos Aires",
+   "calle": {
+    "categoria": "CALLE",
+    "id": "062180100000995",
+    "nombre": "LOS CEDROS"
+   },
+   "altura": {
+    "unidad": null,
+    "valor": 13
+   },
+   "ubicacion": {
+    "lat": -35.555147216,
+    "lon": -58.013700213
+   }
+  }
+ ]
+}
