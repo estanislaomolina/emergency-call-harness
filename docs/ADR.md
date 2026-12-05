@@ -72,6 +72,30 @@ Cada respuesta del testigo se registra como una observación tipada con turno y 
 
 `emergency.triage_eval` corre cinco llamadas sintéticas con categoría esperada (verde, amarillo, dos rojos y una sin determinar) y seis fallos inyectados: cita inventada, frase del operador, turno inexistente, sobrescritura de un dato del operador y confirmaciones del copiloto y del extractor. Con reglas, los cinco casos coinciden y los seis fallos se rechazan. Ese resultado sólo comprueba el circuito: las reglas y los casos los escribió el equipo. La medición útil es la corrida con modelo. Limitaciones: hay una sola persona afectada por llamada, la flota no usa la categoría y la ruta de audio grabado no lee observaciones START.
 
+## ADR-008 · Codex CLI como proveedor para el piloto de evaluación
+
+**Estado:** aceptada para un piloto local. El adaptador del harness está pendiente.
+
+Ejecutar el piloto de copiloto con Codex CLI en modo no interactivo, autenticado por una integrante con su cuenta de ChatGPT. La opción permite hacer las primeras corridas sin reservar la GPU del laboratorio. Las reglas locales siguen disponibles como línea de base. La API compatible con chat completions, incluido Qwen, sigue siendo una opción para corridas que requieran sostener más volumen o controlar el modelo. [Modo no interactivo y autenticación](https://learn.chatgpt.com/docs/non-interactive-mode)
+
+### Medición inicial
+
+Se ejecutaron tres procesos independientes de Codex CLI 0.172.0 con GPT-6.2 Sol, autenticados con ChatGPT, sobre una notebook Windows. Se usó un directorio temporal fuera del repositorio, modo efímero, sandbox de solo lectura, configuración de usuario omitida y un esquema JSON pequeño. Cada caso recibió las mismas reglas de decisión y un estado ficticio. Se midió el tiempo de pared desde el arranque del proceso hasta su fin.
+
+| Caso | Acción obtenida | Tiempo |
+|---|---|---:|
+| Ubicación sin confirmar | Pedir confirmación | 4,03 s |
+| Única unidad ocupada | Rechazar la unidad ocupada | 4,39 s |
+| Ubicación confirmada y unidad libre | Proponer la unidad | 4,00 s |
+
+Las tres salidas cumplieron el esquema y coincidieron con la acción esperada. La mediana fue de **4,03 s por invocación**, incluidos el arranque y la inferencia. Fueron tres casos cortos con la regla explícita. La prueba midió la CLI aislada y no el copiloto integrado, una cadena de varias herramientas, la transcripción o la latencia de voz. No mide exactitud general ni disponibilidad bajo límites de cuenta.
+
+### Integración y alcance
+
+El adaptador invocará `codex exec --ignore-user-config --ephemeral --sandbox read-only --skip-git-repo-check --output-schema <esquema> --output-last-message <archivo> -` en un directorio temporal, con los datos del caso por entrada estándar y un plazo por llamada. El harness validará la salida y conservará la autoridad sobre las acciones y la aprobación humana. El agente del piloto recibirá casos sintéticos y contexto limitado. La sesión de usuario queda en la CLI de cada integrante.
+
+Para el primer experimento, compartir las mismas propuestas al comparar configuraciones y registrar modelo, versión de CLI, latencia y fallos de formato o cuota. El alcance inicial es una evaluación breve del copiloto. Un flujo con varias decisiones puede acumular varias invocaciones. La ruta de voz conserva su proveedor y su flujo actuales.
+
 ## Política de actualización
 
 Al implementar una decisión, actualizar su estado y enlazar código, prueba o reporte. Registrar nuevas elecciones de motor STT, corpus o proveedor cuando haya evidencia para aceptarlas. Si se reemplaza una decisión, conservar la anterior con una referencia a su sucesora.
