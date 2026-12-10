@@ -52,7 +52,7 @@ El audio temporal se procesa en el equipo. Para repetir la medición de los tres
 
 ## Despacho simulado, skills y micrófono
 
-En **Despacho simulado**, elegir un incidente y buscar en Georef la **ubicación de la carta**, o una dirección pública de prueba. La ubicación se compara con una lista blanca de direcciones asociadas a los escenarios; sólo esa consulta sale hacia Georef, nunca el texto de la llamada. El panel indica si el resultado es único, ambiguo o vacío, y por qué. Elegir un candidato y confirmarlo. Si el servicio externo falla o no hay candidatos, la revisión manual de la ubicación permite continuar.
+En **Despacho simulado**, elegir un incidente y buscar en Georef la **ubicación de la carta**, o una dirección pública de prueba. La ubicación se compara con una lista blanca de direcciones asociadas a los escenarios; sólo esa consulta sale hacia Georef, nunca el texto de la llamada. El panel indica si el resultado es único, ambiguo o vacío, y por qué. Si la dirección de la carta es correcta, pulsar **Confirmar esta dirección**. Georef es una alternativa para revisar una dirección dudosa. Si falta la ubicación o requiere cambios, usar **Editar la dirección o revisar la carta**.
 
 La flota ficticia tiene ocho unidades con base, estado y distancia al lugar confirmado. La consulta tipada `GET /cad/units?kind=&status=&sid=` filtra por tipo y estado. La propuesta elige la unidad libre más cercana del tipo seleccionado por el operador. Sólo la aprobación manual ocupa la unidad. Dos incidentes del mismo registro comparten flota. Un cambio en la carta invalida un plan pendiente y una aprobación repetida conserva el resultado. Rechazar un plan pendiente deja la flota disponible y liberar una asignación activa devuelve el recurso al ejercicio.
 

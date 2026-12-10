@@ -18,10 +18,13 @@ if "workspace" not in st.session_state:
     st.session_state.workspace = secrets.token_urlsafe(32)
 
 
-def api(method, path, **kwargs):
+def api(method, path, *, warn_status=(), **kwargs):
     try:
         response = httpx.request(method, BASE + path, headers={"X-Workspace": st.session_state.workspace},
                                  timeout=600, **kwargs)
+        if response.status_code in warn_status:
+            st.warning(response.json().get('detail', 'No se pudo completar la consulta.'))
+            return None
         if not response.is_success:
             st.error(f"Solicitud rechazada ({response.status_code}). {response.json().get('detail', '')}")
             st.stop()
@@ -121,20 +124,24 @@ COPILOT_MESSAGES = {
     "geocode_card_location": "Consultó la dirección en Georef. Revisá los resultados en Despacho.",
     "list_units": "Consultó qué unidades están libres.",
     "propose_plan": "Preparó una propuesta. Podés revisarla y aprobarla en Despacho.",
-    "suggest_question": "Preparó una sugerencia para continuar la entrevista.",
 }
 
 COPILOT_RECOVERY = {
-    "service_unavailable": "Georef no respondió. Podés seguir con la entrevista o confirmar la dirección manualmente en Despacho.",
+    "service_unavailable": "No pudimos consultar el mapa. Si la dirección de la carta está bien, podés confirmarla en Despacho.",
     "location_unconfirmed": "Para proponer una unidad, primero confirmá la ubicación en Despacho.",
     "unit_unavailable": "La unidad no está disponible. Revisá la flota en Despacho.",
 }
 
 
-def copilot_panel(sid, state):
+def open_dispatch(sid):
+    st.session_state.dispatch_focus = sid
+    navigate("Despacho simulado")
+
+
+def copilot_panel(sid, state, *, from_call=False):
     with st.container(border=True, key=f"copilot-{sid}"):
         st.subheader(":material/assistant: Copiloto")
-        st.write("Pedile ayuda para decidir qué preguntar, verificar la ubicación o preparar una propuesta de despacho.")
+        st.write("Usalo si necesitás otra pregunta o querés que sugiera una unidad para el despacho simulado.")
         if st.button("Pedir ayuda al copiloto", type="primary", icon=":material/arrow_forward:",
                      key=f"run-copilot-{sid}-{state['version']}"):
             with st.spinner("El copiloto está revisando el incidente…"):
@@ -143,7 +150,6 @@ def copilot_panel(sid, state):
 
         rounds = [i for i, event in enumerate(state["trace"]) if event["action"] == "copilot"]
         if not rounds:
-            st.caption("Vos confirmás la dirección y aprobás cualquier asignación.")
             return
         start = rounds[-2] + 1 if len(rounds) > 1 else 0
         recent = [event for event in state["trace"][start:rounds[-1]]
@@ -161,13 +167,15 @@ def copilot_panel(sid, state):
             reason = (event["detail"] or "").split(" ", 1)[0]
             st.warning(COPILOT_RECOVERY.get(reason, "El copiloto no pudo completar una acción. "
                                           "Podés continuar con el registro y revisar el detalle técnico."))
-        with st.expander("Ver detalle técnico del copiloto"):
-            st.json(recent, expanded=False)
+        if from_call:
+            if any(event["action"] == "suggest_question" and event["status"] == "ok" for event in recent):
+                st.markdown("[Ver la sugerencia en Tu próxima pregunta](#tu-proxima-pregunta)")
+            st.button("Ir a Despacho", icon=":material/arrow_forward:", on_click=open_dispatch, args=(sid,))
 
 
 def ask_testigo(sid, state):
     with st.container(border=True, key="question_composer"):
-        st.subheader("Tu próxima pregunta")
+        st.subheader("Tu próxima pregunta", anchor="tu-proxima-pregunta")
         channel = st.radio("Entrada del operador", ["Texto", "Micrófono"], horizontal=True)
         if channel == "Micrófono":
             voice_turn(sid, state)
@@ -489,7 +497,15 @@ if page == "Despacho simulado":
     if not sessions:
         st.info("Iniciá una simulación o importá un audio para practicar.")
         st.stop()
-    sid = st.selectbox("Incidente", [item["id"] for item in sessions], format_func=lambda value: value[:8])
+    incident_ids = [item["id"] for item in sessions]
+    focus = st.session_state.pop("dispatch_focus", None)
+    if focus in incident_ids:
+        st.session_state.dispatch_incident = focus
+    elif st.session_state.get("dispatch_incident") not in incident_ids:
+        active = st.session_state.get("sid")
+        st.session_state.dispatch_incident = active if active in incident_ids else incident_ids[0]
+    sid = st.selectbox("Incidente", incident_ids, index=None, key="dispatch_incident",
+                       format_func=lambda value: value[:8])
     state = api("GET", f"/sessions/{sid}")
     result = api("GET", f"/cad/{sid}")
     left, right = st.columns(2)
@@ -497,8 +513,17 @@ if page == "Despacho simulado":
         st.subheader("Ubicación del incidente")
         entry = state["card"].get("incident_place") or {}
         st.text(entry.get("value") or "Pendiente")
-        if entry.get("source") == "operator" and entry.get("value"):
-            st.caption("Confirmada por el operador")
+        confirmed = bool(entry.get("value") and entry.get("source") == "operator")
+        if confirmed:
+            st.success("Dirección confirmada para el despacho.")
+        elif entry.get("value"):
+            st.caption("Si la dirección es correcta, confirmala para poder asignar una unidad.")
+            if st.button("Confirmar esta dirección", type="primary", icon=":material/check:"):
+                api("POST", f"/sessions/{sid}/corrections",
+                    json={"version": state["version"], "field": "incident_place", "value": entry["value"]})
+                st.rerun()
+        else:
+            st.caption("Preguntale al testigo dónde ocurrió o ingresá una dirección de prueba.")
         places = api("GET", "/cad/places")
         source = st.radio("Consulta", ["card", "test"], horizontal=True, format_func=lambda v: {
             "card": "Ubicación de la carta", "test": "Dirección pública de prueba"}[v])
@@ -509,12 +534,13 @@ if page == "Despacho simulado":
                                      f" · {places[p]['query'].get('provincia', '').title()}" if places[p]["query"].get("provincia") else ""))
         st.caption("Sólo se envían a Georef direcciones de la lista de prueba, nunca el texto de la llamada.")
         key = (sid, state["version"], source, place)
-        if st.button("Buscar en Georef"):
+        if st.button("Buscar en Georef", disabled=source == "card" and not entry.get("value")):
             body = {"version": state["version"]}
             if place:
                 body["place"] = place
-            query = api("POST", f"/cad/{sid}/georef", json=body)
-            st.session_state.geo_result = (key, query)
+            query = api("POST", f"/cad/{sid}/georef", json=body, warn_status=(422, 502))
+            if query is not None:
+                st.session_state.geo_result = (key, query)
         saved = st.session_state.get("geo_result")
         if (not saved or saved[0] != key) and result.get("georef"):
             saved = (key, {**result["georef"], "status": "ambiguous" if len(result["georef"]["candidates"]) != 1 else "single",
@@ -542,7 +568,7 @@ if page == "Despacho simulado":
                     api("POST", f"/cad/{sid}/location",
                         json={"version":state["version"],"query_id":query["id"],"index":index})
                     st.rerun()
-        with st.expander("Revisar carta o confirmar ubicación manualmente"):
+        with st.expander("Editar la dirección o revisar la carta"):
             show_card(state)
             edit_card(sid, state)
     with right:
@@ -552,9 +578,8 @@ if page == "Despacho simulado":
                    "Estado": labels_status[unit["status"]],
                    "Distancia": f"{unit['distance_km']:.1f} km" if unit["distance_km"] is not None else "—"}
                   for unit in result["fleet"]])
-        copilot_panel(sid, state)
         kind = st.selectbox("Tipo de unidad ficticia", ["ambulancia", "bomberos", "patrulla"])
-        if st.button("Proponer asignación", disabled=not (entry.get("value") and entry.get("source") == "operator")):
+        if st.button("Proponer asignación", disabled=not confirmed):
             api("POST", f"/cad/{sid}/plans", json={"version":state["version"],"kind":kind})
             st.rerun()
         st.subheader("Planes")
@@ -571,6 +596,7 @@ if page == "Despacho simulado":
                 if st.button(label, key=f"{plan['id']}-{action}", disabled=stale):
                     api("POST", f"/cad/{sid}/plans/{plan['id']}", json={"action":action})
                     st.rerun()
+    copilot_panel(sid, state)
     st.stop()
 
 if page == "Laboratorio":
@@ -651,7 +677,7 @@ with right:
     show_card(state)
     edit_card(sid, state)
     triage_panel(sid, state)
-copilot_panel(sid, state)
+copilot_panel(sid, state, from_call=True)
 with st.expander("Guía y reconexión"):
     show_skill(sid, state, show_question=False)
     if st.button("Simular corte y reconexión"):

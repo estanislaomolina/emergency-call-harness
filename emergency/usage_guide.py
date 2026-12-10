@@ -14,18 +14,18 @@ DEMO = (
     ("demo-pregunta", "Cargá la pregunta con un clic",
      "En **Tu próxima pregunta**, pulsá **Usar pregunta sugerida**. El texto aparece en "
      "**Preguntale al testigo**. Podés editarlo y después pulsar **Preguntar** para enviarlo."),
-    ("llamada", "Leé la respuesta y verificá la ficha",
-     "El testigo aclara dónde ocurrió el choque. En la **Carta de Llamada**, compará el lugar "
-     "del incidente con el del testigo. Abrí **Confirmar o corregir un dato**, elegí "
-     "**Ubicación del incidente**, escribí **Los Tilos 142** y pulsá **Guardar revisión humana**."),
-    ("demo-copiloto", "Pedile ayuda al copiloto",
-     "Debajo de la conversación y la carta, pulsá **Pedir ayuda al copiloto**. "
-     "Leé **Última revisión** para saber qué pudo hacer. Si Georef no responde, "
-     "podés confirmar manualmente la dirección y continuar."),
-    ("despacho", "Revisá la propuesta antes de aprobar",
-     "Entrá a **Despacho** y elegí el incidente. La propuesta aparece en **Planes**. "
-     "Si todavía no hay una, elegí el tipo de unidad y pulsá **Proponer asignación**. "
-     "Compará el plan pendiente con la tabla de flota."),
+    ("llamada", "Mirá qué se completó en la carta",
+     "El testigo aclara dónde ocurrió el choque y la **Carta de Llamada** muestra el dato con su cita. "
+     "Si quedó bien, seguí al próximo paso. Usá **Confirmar o corregir un dato** en la llamada "
+     "sólo si necesitás arreglar algo."),
+    ("demo-direccion", "Confirmá la dirección en Despacho",
+     "Entrá en **Despacho** desde el menú. Si la dirección que aparece es correcta, pulsá "
+     "**Confirmar esta dirección**. La app usa el dato de la carta. Este paso habilita la "
+     "asignación de una unidad ficticia."),
+    ("despacho", "Pedí una propuesta",
+     "Elegí el tipo de unidad y pulsá **Proponer asignación**. La propuesta aparece en **Planes**. "
+     "Si querés que el sistema sugiera el tipo, usá **Pedir ayuda al copiloto** como alternativa. "
+     "La unidad sigue libre hasta que apruebes."),
     ("demo-aprobacion", "Aprobá y verificá el cambio",
      "Pulsá **Aprobar asignación**. La unidad pasa a **Asignada** y aparece **Liberar recurso**. "
      "Todo sucede con la flota ficticia del ejercicio."),
@@ -58,7 +58,7 @@ o grabaciones autorizadas y evitá compartir la clave de tu registro.
    Las preguntas nuevas aparecen en **Tu próxima pregunta**. Si Georef falla, confirmá el lugar
    manualmente desde **Despacho**. Para explorar el corte de una llamada, abrí **Guía y reconexión**
    y pulsá **Simular corte y reconexión**.
-5. Al pie de la pantalla, **Inspeccionar traza de ejecución** muestra las acciones del harness,
+5. Al pie de la pantalla, **Inspeccionar traza de ejecución** muestra las acciones del harness y del copiloto,
    incluida la protección de una corrección del operador.
 
 **Probar START.** En **Aclaración sobre personas**, preguntá si hay personas afectadas, qué ve
@@ -104,11 +104,11 @@ la variante con transcripción mediante **compose.stt.yaml**.
 Si querés volver a la última simulación en curso, andá a **Inicio → Volver a la llamada en curso**.
 """, "Registro de un incidente ficticio con el selector de versión y la carta guardada."),
     ("despacho", "Confirmar una ubicación y asignar una unidad ficticia", """
-1. Abrí **Despacho** y seleccioná el **Incidente**. En **Ubicación del incidente**, pulsá
-   **Buscar en Georef**. Si aparece un candidato correcto, seleccionalo y pulsá **Confirmar candidato**.
-2. Si la búsqueda es ambigua o falla, abrí **Revisar carta o confirmar ubicación manualmente**,
-   elegí el campo **Ubicación del incidente** y pulsá **Guardar revisión humana**.
-   Usá una dirección de prueba.
+1. Abrí **Despacho** y seleccioná el **Incidente**. Si la carta ya tiene la dirección correcta,
+   pulsá **Confirmar esta dirección**.
+2. Si el lugar es dudoso, usá **Buscar en Georef** y **Confirmar candidato** si corresponde.
+   Si falta la dirección o es incorrecta, abrí **Editar la dirección o revisar la carta**. Elegí
+   **Ubicación del incidente**, ingresá la dirección de prueba y pulsá **Guardar revisión humana**.
 3. Con una ubicación confirmada, elegí el **Tipo de unidad ficticia** y pulsá **Proponer asignación**.
    También podés abrir **Copiloto → Pedir ayuda al copiloto** para que sugiera una unidad libre.
 4. En **Planes**, revisá la propuesta y pulsá **Aprobar asignación** o **Rechazar**.
