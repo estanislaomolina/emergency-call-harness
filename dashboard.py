@@ -9,7 +9,7 @@ import streamlit as st
 
 from emergency.contracts import LABELS
 
-st.set_page_config(page_title="Emergency Call Harness", layout="wide")
+st.set_page_config(page_title="Emergency Call Harness", page_icon="🎧", layout="wide")
 BASE = os.getenv("ECH_BACKEND", "http://127.0.0.1:8000").rstrip("/")
 # Address of the same API as seen from the operator's browser (voice page).
 PUBLIC_API = os.getenv("ECH_PUBLIC_API", "http://localhost:8000").rstrip("/")
@@ -229,29 +229,140 @@ def voice_turn(sid, state):
             st.rerun()
 
 
-def select_scenario(key):
-    return st.selectbox("Escenario", names, format_func=names.get, key=key)
+def select_scenario(names, key, label="Escenario"):
+    return st.selectbox(label, names, format_func=names.get, key=key)
 
 
-st.title("Emergency Call Harness")
-st.caption("Simulación educativa · Casos ficticios")
-names = {s["id"]: s["title"] for s in api("GET", "/scenarios")}
-with st.sidebar.expander("Acceso a mi registro"):
-    st.caption("Guardá esta clave para recuperar tus llamadas después de cerrar el navegador.")
-    st.code(st.session_state.workspace, language=None)
-    with st.form("recover_workspace", clear_on_submit=True):
-        recover = st.text_input("Clave de un registro anterior", type="password", max_chars=128)
-        if st.form_submit_button("Recuperar registro"):
-            if not (32 <= len(recover.strip()) <= 128) or not recover.isascii() or not all(c.isalnum() or c in "-_" for c in recover.strip()):
-                st.error("La clave debe tener entre 32 y 128 caracteres válidos.")
-            else:
-                st.session_state.workspace = recover.strip()
-                for key in ("sid", "audio_id", "audio_file", "geo_result", "voice_draft"):
-                    st.session_state.pop(key, None)
-                st.rerun()
-page = st.sidebar.radio("Espacio", ["Operaciones", "Audio grabado", "Registro de incidentes", "Despacho simulado", "Laboratorio"])
+def navigate(page):
+    st.session_state.page = page
+
+
+def navigation(page):
+    st.html("""
+    <style>
+    [data-testid="stAppDeployButton"] {display: none;}
+    .stMainBlockContainer {max-width: 72rem; padding-top: 2.2rem;}
+    .st-key-simulation_setup {max-width: 47rem; margin-inline: auto;}
+    .st-key-home_call [data-testid="stVerticalBlockBorderWrapper"] {border-color: #0f766e;}
+    .st-key-primary_nav {padding-block: .35rem; border-block: 1px solid rgba(127,127,127,.24);}
+    .st-key-primary_nav button {justify-content: center; min-height: 2.65rem;}
+    .st-key-primary_nav button[kind="primary"] {color: #087b70; background: rgba(13,148,136,.12); border-color: transparent;}
+    .st-key-primary_nav button[kind="primary"]:hover {background: rgba(13,148,136,.20);}
+    .st-key-home_call button[kind="primary"], .st-key-simulation_setup button[kind="primary"] {
+        background: #08766c; border-color: #08766c; color: #fff;
+    }
+    .st-key-home_call button[kind="primary"]:hover, .st-key-simulation_setup button[kind="primary"]:hover {
+        background: #065c54; border-color: #065c54;
+    }
+    @media (max-width: 640px) {
+        .st-key-primary_nav [data-testid="stHorizontalBlock"] {gap: .15rem; flex-wrap: nowrap;}
+        .st-key-primary_nav [data-testid="stColumn"] {min-width: 0 !important;}
+        .st-key-primary_nav button {padding-inline: .25rem;}
+    }
+    </style>
+    """)
+    st.title("Emergency Call Harness")
+    st.caption("Simulación educativa de llamadas de emergencia")
+    targets = {"Inicio": "Inicio", "Incidentes": "Incidentes",
+               "Despacho simulado": "Despacho", "Laboratorio": "Laboratorio"}
+    active = "Inicio" if page in {"Nueva simulación", "Llamada", "Audio grabado"} else page
+    with st.container(key="primary_nav"):
+        for column, (target, label) in zip(st.columns(4), targets.items()):
+            column.button(label, type="primary" if active == target else "tertiary", width="stretch",
+                          key=f"nav_{target}", on_click=navigate, args=(target,))
+
+
+def home():
+    st.header("Centro de operaciones")
+    st.caption("Elegí cómo querés empezar el ejercicio.")
+    call, audio = st.columns([1.2, 1])
+    with call.container(border=True, height="stretch", key="home_call"):
+        st.subheader(":material/phone_in_talk: Simular una llamada")
+        st.write("Entrevistá a un testigo ficticio y seguí cómo se completa la Carta de Llamada.")
+        st.button("Simular una llamada", type="primary", width="stretch",
+                  on_click=navigate, args=("Nueva simulación",))
+        if st.session_state.get("sid"):
+            st.button("Volver a la llamada en curso", width="stretch",
+                      on_click=navigate, args=("Llamada",))
+    with audio.container(border=True, height="stretch"):
+        st.subheader(":material/graphic_eq: Analizar un audio")
+        st.write("Cargá una grabación para transcribirla, escuchar los segmentos y revisar los datos extraídos.")
+        st.button("Cargar audio", width="stretch", on_click=navigate, args=("Audio grabado",))
+    incidents, dispatch = st.columns([1.2, 1])
+    with incidents.container(border=True, height="stretch"):
+        st.subheader(":material/assignment: Registro de incidentes")
+        st.write("Consultá las llamadas guardadas, sus evidencias y el historial de cambios.")
+        st.button("Ver incidentes", type="tertiary", icon=":material/arrow_forward:",
+                  on_click=navigate, args=("Incidentes",))
+    with dispatch.container(border=True, height="stretch"):
+        st.subheader(":material/local_shipping: Despacho simulado")
+        st.write("Confirmá ubicaciones y revisá propuestas para la flota ficticia.")
+        st.button("Ver despachos", type="tertiary", icon=":material/arrow_forward:",
+                  on_click=navigate, args=("Despacho simulado",))
+    with st.container(border=True):
+        st.subheader(":material/science: Laboratorio de evaluación")
+        st.write("Reproducí escenarios y compará cómo actúa el harness ante errores.")
+        st.button("Abrir laboratorio", type="tertiary", icon=":material/arrow_forward:",
+                  on_click=navigate, args=("Laboratorio",))
+
+
+def simulation_setup(names):
+    with st.container(key="simulation_setup"):
+        st.button("Volver al inicio", icon=":material/arrow_back:", type="tertiary",
+                  on_click=navigate, args=("Inicio",))
+        st.header("Nueva simulación")
+        st.caption("Elegí el escenario. Después vas a poder entrevistar al testigo.")
+        featured = {
+            "kiosco": "Separá la ubicación del testigo de la del incidente.",
+            "desconocido": "Practicá cuando al testigo le falta información.",
+            "altura": "Revisá qué pasa cuando el testigo corrige una dirección.",
+        }
+        options = {scenario: f"{names[scenario]} · {hint}" for scenario, hint in featured.items()
+                   if scenario in names}
+        if other := {scenario: title for scenario, title in names.items() if scenario not in options}:
+            options["more"] = "Ver más escenarios"
+        scenario = st.radio("Escenario de emergencia", options, format_func=options.get)
+        if scenario == "more":
+            scenario = select_scenario(other, "more_scenarios", label="Otros escenarios")
+        with st.expander("Configuración avanzada"):
+            modes = {"guarded": "Estructurales", "verified": "Estructurales + verificador"}
+            providers = {"offline": "Reglas locales"}
+            if os.getenv("ECH_ALLOW_REMOTE") == "1":
+                providers["remote"] = "API de modelo"
+            mode = st.selectbox("Controles del harness", modes, format_func=modes.get)
+            provider = st.selectbox("Proveedor", providers, format_func=providers.get)
+        if st.button("Iniciar simulación", type="primary", width="stretch", disabled=scenario is None):
+            result = api("POST", "/sessions", json={"scenario": scenario, "mode": mode, "provider": provider})
+            st.session_state.sid = result["id"]
+            navigate("Llamada")
+            st.rerun()
+
+
+def registry_access():
+    with st.expander("Acceso a mi registro"):
+        st.caption("Guardá esta clave para recuperar tus llamadas después de cerrar el navegador.")
+        st.code(st.session_state.workspace, language=None)
+        with st.form("recover_workspace", clear_on_submit=True):
+            recover = st.text_input("Clave de un registro anterior", type="password", max_chars=128)
+            if st.form_submit_button("Recuperar registro"):
+                if not (32 <= len(recover.strip()) <= 128) or not recover.isascii() or not all(c.isalnum() or c in "-_" for c in recover.strip()):
+                    st.error("La clave debe tener entre 32 y 128 caracteres válidos.")
+                else:
+                    st.session_state.workspace = recover.strip()
+                    for key in ("sid", "audio_id", "audio_file", "geo_result", "voice_draft", "copilot_result", "report"):
+                        st.session_state.pop(key, None)
+                    st.rerun()
+
+
+page = st.session_state.get("page", "Inicio")
+navigation(page)
+
+if page == "Inicio":
+    home()
+    st.stop()
+
 if page == "Audio grabado":
-    st.header("Audio grabado")
+    st.header("Analizar un audio")
     enabled = api("GET", "/audio/capabilities")["enabled"]
     if not enabled:
         st.info("Configurá las herramientas de transcripción local según el README.")
@@ -393,7 +504,8 @@ if page == "Despacho simulado":
 
 if page == "Laboratorio":
     st.header("Laboratorio de evaluación")
-    scenario = select_scenario("evaluation_scenario")
+    names = {s["id"]: s["title"] for s in api("GET", "/scenarios")}
+    scenario = select_scenario(names, "evaluation_scenario")
     st.caption("Diálogo fijo · Extractor y verificador locales por reglas")
     if st.button("Reproducir escenario"):
         st.session_state.report = api("GET", "/lab/" + quote(scenario))
@@ -425,8 +537,9 @@ if page == "Laboratorio":
                   for item in report["fault_checks"]])
     st.stop()
 
-if page == "Registro de incidentes":
+if page == "Incidentes":
     st.header("Registro de incidentes")
+    registry_access()
     sessions = api("GET", "/sessions")
     if not sessions:
         st.info("Tu sesión de navegador aún no tiene llamadas guardadas.")
@@ -445,21 +558,15 @@ if page == "Registro de incidentes":
     st.json(state["trace"], expanded=False)
     st.stop()
 
-with st.sidebar:
-    scenario = select_scenario("ops_scenario")
-    mode = st.selectbox("Controles", ["guarded", "verified"], format_func=lambda m: {
-        "guarded": "Estructurales", "verified": "Estructurales + verificador"}[m])
-    providers = ["offline", "remote"] if os.getenv("ECH_ALLOW_REMOTE") == "1" else ["offline"]
-    provider = st.selectbox("Proveedor", providers, format_func=lambda p: "Reglas locales" if p == "offline" else "API de modelo")
-    if st.button("Iniciar simulación", type="primary"):
-        result = api("POST", "/sessions", json={"scenario": scenario, "mode": mode, "provider": provider})
-        st.session_state.sid = result["id"]
-
+names = {s["id"]: s["title"] for s in api("GET", "/scenarios")}
 sid = st.session_state.get("sid")
-if not sid:
-    st.info("Elegí un escenario e iniciá la simulación para entrevistar al testigo.")
+if page == "Nueva simulación" or not sid:
+    simulation_setup(names)
     st.stop()
+
 state = api("GET", "/sessions/" + sid)
+st.button("Nueva simulación", icon=":material/add:", type="tertiary",
+          on_click=navigate, args=("Nueva simulación",))
 st.subheader(names[state["scenario"]])
 st.caption(f"Versión {state['version']} · {state['provider']} · {state['mode']}")
 left, right = st.columns([1.15, 1])
