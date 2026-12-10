@@ -4,6 +4,9 @@ import streamlit as st
 
 
 ASSETS = Path(__file__).with_name("static") / "guide"
+PROJECT = ASSETS.parents[2]
+VIDEO = PROJECT / "var" / "demo" / "recorrido.mp4"
+SPANISH_SAMPLE = PROJECT / "Audios para la demo" / "demo_castellano.wav"
 
 DEMO = (
     ("llamada", "Primera llamada", (
@@ -45,41 +48,51 @@ DEMO = (
          "La flota es finita. La aprobación ocupa una unidad del ejercicio hasta que se libere."),
     )),
     ("audio-voz", "Audio y voz", (
-        ("audio", "Revisá un audio grabado",
-         "En **Inicio**, entrá a **Cargar audio**, elegí una grabación autorizada de hasta dos minutos y 8 MiB "
-         "y pulsá **Transcribir e iniciar revisión**. Seleccioná un **Segmento de la grabación**, escuchalo "
-         "y elegí **Quién habla**. Si el texto está mal, corregilo y pulsá **Guardar revisión del segmento**. "
-         "Para reproducir el caso del equipo, usá la grabación escenificada **espagnol_1.1** "
-         "(testigo en castellano y operador en francés). Para un audio enteramente en castellano, "
-         "cargá tu propia grabación de práctica y elegí **Castellano**. Con el caso del equipo, "
-         "marcá los segmentos 3 y 5 como **Testigo** y corregí el segmento 3 de "
-         "«Estoy en Boulogne-Brest» a «Estoy en Bourg-en-Bresse». "
-         "[Abrir el corpus de audio](https://huggingface.co/datasets/SoumiaDermouche/multilingual-emergency-calls)",
-         "La revisión muestra el segmento y su marca de tiempo. En el ejemplo del equipo, "
-         "la ubicación del llamante cambia a **Bourg-en-Bresse** después de guardar.",
-         "La carta usa los fragmentos del testigo. Si cambia la transcripción que respalda un dato, "
-         "el harness vuelve a evaluarlo."),
-        ("voz", "Probá la llamada por micrófono",
-         "Para practicar con el caso del choque, elegí **Inicio → Retomar la última simulación**. "
-         "Aprobar el despacho guarda el plan y podés seguir con la entrevista del mismo caso. "
-         "Pulsá **Abrir llamada por voz** y **Activar micrófono**. Elegí la entrada de tu compu "
-         "y comprobá que la barra de nivel se mueva. Preguntá «¿Qué pasó?» y hacé una pausa. "
-         "Si no toma la pregunta, pulsá **Grabar pregunta**, hablá y pulsá **Transcribir pregunta**. "
-         "Para probar una interrupción, hablá mientras responde el testigo. Cuando termines, pulsá "
-         "**Detener micrófono** y cerrá la pestaña de voz. El caso queda guardado en **Incidentes**. "
-         "Para revisar una pregunta antes de enviarla, usá la casilla de la página "
-         "de voz o elegí **Micrófono** dentro de la conversación para grabar por turnos.",
-         "La aplicación corta la respuesta del testigo y toma tu nueva pregunta. Con Whisper "
-         "deshabilitado podés probar el mismo testigo con **Pregunta escrita**.",
-         "Una llamada puede tener interrupciones. El harness registra el corte y evita guardar "
-         "como completo un turno cuya generación se canceló."),
+        ("audio", "Revisá un audio grabado", """
+1. En **Inicio → Cargar audio**, subí un archivo autorizado de hasta dos minutos y 8 MiB. Para
+   reproducir el video, usá **demo_castellano.wav** si lo tenés en la carpeta de práctica.
+2. Elegí **Castellano** en **Idioma sugerido**, dejá **Reglas locales** y pulsá
+   **Transcribir e iniciar revisión**.
+3. En **Segmento de la grabación**, buscá el tramo «Vi un choque… Estoy en el kiosco…». En **Quién habla**,
+   elegí **Testigo**. Corregí el nombre a **Las Acacias** si aparece como «Acasias» y pulsá
+   **Guardar revisión del segmento**. Marcá como **Testigo** también el tramo «El choque ocurrió frente a Los Tilos 142».
+4. Los tramos donde se hacen las preguntas corresponden al **Operador**. Podés etiquetarlos del mismo modo.
+   La ubicación del testigo y la del choque se completan con los dos tramos del testigo.
+
+**Alternativa del corpus.** Con **espagnol_1.1**, el testigo habla castellano y el operador francés.
+En la corrida con Whisper medium, «Estoy en Bourg-en-Bresse» apareció como «Estoy en Boulogne-Brest».
+Buscá esa frase escuchando el segmento, marcá **Testigo**, corregí el lugar y guardá. Los números de
+segmento y las palabras pueden variar con el modelo. [Abrir el corpus de audio](https://huggingface.co/datasets/SoumiaDermouche/multilingual-emergency-calls)
+""",
+         "La Carta de Llamada muestra el lugar del testigo y el del incidente. Debajo de cada dato "
+         "se ve el fragmento de audio y la revisión que lo respalda.",
+         "La carta usa los fragmentos etiquetados como Testigo. Si corregís uno que respaldaba un dato, "
+         "el harness vuelve a calcular ese dato."),
+        ("voz", "Probá la llamada por micrófono", """
+1. En **Inicio → Retomar la última simulación**, abrí **Abrir llamada por voz**. El despacho guarda
+   el plan y el caso sigue disponible para conversar.
+2. Pulsá **Activar micrófono** y permití el acceso en el navegador. En **Entrada de audio**, elegí
+   el micrófono que vas a usar. Hablá y mirá si la barra de nivel se mueve.
+3. Para probar en **modo manual**, marcá **Revisar la pregunta antes de enviarla**, pulsá
+   **Grabar pregunta** y decí «¿Dónde ocurrió el incidente?». Pulsá **Transcribir pregunta**,
+   revisá lo que escribió Whisper y pulsá **Enviar pregunta**.
+4. Para probar la **detección automática**, activá el micrófono y hablá directamente. Hacé una pausa al terminar.
+   Mientras el testigo responde en voz alta, volvé a hablar para interrumpirlo. Dejá desmarcada
+   la revisión previa si querés escuchar el intercambio sin tener que confirmar cada pregunta.
+5. Al terminar, pulsá **Detener micrófono**. Podés cerrar la pestaña de voz y consultar el caso
+   desde **Incidentes**.
+""",
+         "En el modo manual aparece el texto antes de enviarlo. En el escenario del choque, el testigo "
+         "responde que ocurrió frente a Los Tilos 142. El modo automático inicia un turno al detectar la pausa.",
+         "Elegir la entrada y usar el modo manual permite distinguir un problema de permisos de un fallo "
+         "de detección. En automático, el harness registra las interrupciones."),
     )),
     ("cambios", "Correcciones y registro", (
         ("start", "Probá una corrección del testigo en START",
-         "En **Nueva simulación → Ver más escenarios**, elegí **Aclaración sobre personas**. Preguntá "
-         "«¿Hay personas afectadas?», «¿Qué podés ver ahora?» y «¿Dónde ocurrió?». En **Recomendación START**, "
-         "preguntá si puede caminar, si respira y si responde cuando le hablás. Confirmá **amarillo** "
-         "y después preguntá «¿Estás seguro de que respira?».",
+         "En **Nueva simulación → Ver más escenarios**, elegí **Aclaración sobre personas**. "
+         "Enviá las seis preguntas de este ejemplo de a una, en el orden de abajo. "
+         "Cuando la recomendación diga **amarillo**, pulsá **Confirmar categoría**. Después preguntá "
+         "«¿Estás seguro de que respira?».",
          "El testigo se corrige. La recomendación pasa a **rojo** y tu elección **amarillo** queda marcada "
          "para que la revises.",
          "Es un ejercicio educativo. El sistema puede actualizar una recomendación al cambiar la evidencia "
@@ -104,15 +117,45 @@ DEMO = (
 )
 
 
+START_QUESTIONS = (
+    "¿Hay personas afectadas?",
+    "¿Qué podés ver ahora?",
+    "¿Dónde ocurrió?",
+    "¿La persona afectada puede caminar?",
+    "¿La persona afectada respira?",
+    "¿La persona afectada te responde cuando le hablás?",
+)
+
+# Preguntas de los ejercicios públicos. La guía no se usa como contexto de los agentes.
+EXAMPLES = (
+    ("Dos ubicaciones en una llamada", "¿Dónde ocurrió el incidente?", "Separar el kiosco del lugar del choque."),
+    ("Corrección de una altura", "¿Dónde ocurre? → ¿Podés confirmar la altura?", "Ver cómo se corrige la altura."),
+    ("Referencia cercana", "¿Dónde está el agua?", "Distinguir la referencia del lugar del incidente."),
+    ("Cantidad corregida", "¿Cuántos vehículos hay? → ¿Podés confirmar cuántos son?", "Ver una cantidad que cambia."),
+    ("Testigo sin visibilidad", "¿Hay personas afectadas?", "Dejar pendiente un dato desconocido."),
+    ("El testigo cambia de lugar", "¿Dónde ocurrió? → ¿Dónde estás ahora?", "Actualizar al testigo sin mover el incidente."),
+    ("Ubicación descartada", "¿Sale de la feria? → ¿De dónde sale entonces?", "Descartar una ubicación negada."),
+    ("Aclaración sobre personas", "¿Hay personas afectadas? → ¿Qué podés ver ahora?", "Pasar de incertidumbre a una observación."),
+    ("Vehículos parciales", "¿Cuántos vehículos participaron? → ¿Qué ves ahora?", "Distinguir el total de lo que el testigo ve."),
+    ("Dato mencionado por el operador", "¿Ocurrió en Calle Inventada 101?", "Evitar registrar una dirección que sólo mencionó el operador."),
+    ("Ubicaciones en una misma frase", "¿Dónde estás vos?", "Separar dos lugares aunque estén en un mismo turno."),
+    ("Negación de lo dicho por otra persona", "¿Dónde estás?", "Registrar el lugar que el testigo puede confirmar."),
+    ("Un dato previamente informado deja de ser seguro", "¿Podés confirmar la altura?", "Volver a dejar pendiente un dato que se retracta."),
+)
+
+
 def show_usage_guide():
     with st.container(key="usage_guide"):
         st.header("Cómo usar Emergency Call Harness")
+        if VIDEO.is_file():
+            with st.expander("Ver la grabación de pantalla"):
+                st.video(VIDEO, format="video/mp4")
         st.subheader("Demo paso a paso")
-        st.write("Seguí la demostración de principio a fin. En cada paso vas a ver qué tocar, qué aparece y por qué importa.")
+        st.write("Seguí las capturas y comprobá el resultado de cada prueba.")
         st.info("La llamada por texto, el despacho, START, el registro y el laboratorio se pueden probar con reglas locales. "
                 "Para transcribir una grabación o hablar por micrófono, habilitá Whisper.")
         links = [f"[{title}](#{anchor})" for anchor, title, _ in DEMO]
-        st.markdown(" · ".join([*links, "[Si algo no funciona](#ayuda)"]))
+        st.markdown(" · ".join([*links, "[Más escenarios](#ejemplos)", "[Si algo no funciona](#ayuda)"]))
 
         step = 0
         for anchor, chapter, entries in DEMO:
@@ -121,18 +164,39 @@ def show_usage_guide():
                 step += 1
                 with st.container(border=True):
                     st.subheader(f"{step}. {title}")
-                    st.markdown(f"**Qué hacer.** {action}")
+                    st.markdown("**Qué hacer**")
+                    if image == "audio" and SPANISH_SAMPLE.is_file():
+                        st.download_button("Descargar audio de práctica en castellano", SPANISH_SAMPLE.read_bytes(),
+                                           file_name=SPANISH_SAMPLE.name, mime="audio/wav")
+                    st.markdown(action)
+                    if image == "start":
+                        st.markdown("\n".join(f"{i}. {question}" for i, question in enumerate(START_QUESTIONS, 1)))
                     st.markdown(f"**Qué vas a ver.** {expected}")
                     st.markdown(f"**Por qué importa.** {reason}")
                     st.image(ASSETS / f"{image}.webp", width="stretch")
+
+        st.header("Más escenarios", anchor="ejemplos")
+        with st.expander("Ver los 13 escenarios y qué preguntar"):
+            st.markdown("Elegí un caso desde **Simular una llamada**. Los demás aparecen en **Ver más escenarios**.")
+            st.table([{"Escenario": scenario, "Preguntas de prueba": questions, "Qué observar": expected}
+                      for scenario, questions, expected in EXAMPLES])
+
+        with st.expander("Tres pruebas para mostrar los controles del harness"):
+            st.markdown("""
+- **Corrección humana.** En **Dos ubicaciones en una llamada**, preguntá dónde ocurrió, corregí
+  **Ubicación del incidente** a **Los Tilos 150** y volvé a preguntar. La carta conserva tu corrección.
+- **Mapa sin respuesta.** Con la dirección ya en la carta, podés intentar **Buscar en Georef**.
+  Si el mapa falla, confirmá la dirección de prueba desde **Confirmar esta dirección** y pedí la propuesta.
+  La búsqueda tiene su propio resultado y el estado de la flota depende de la aprobación.
+- **Cambio de contexto.** En **Guía y reconexión**, pulsá **Simular corte y reconexión**. En la
+  conversación vas a ver que el testigo volvió a comunicarse. La guía sugiere qué revisar al retomar.
+""")
 
         with st.expander("Otros controles de la llamada"):
             st.markdown("""
 - En **Nueva simulación → Configuración avanzada**, elegí controles y proveedor. **API de modelo**
   aparece si se habilitó ese proveedor en el entorno.
 - **Nueva simulación** abre otro caso. Las conversaciones que ya hiciste permanecen en **Incidentes**.
-- En **Guía y reconexión**, usá **Simular corte y reconexión** para practicar qué preguntar cuando
-  vuelve a conectarse el testigo. La guía cambia de paso según lo que pasa en la conversación.
 - En **Inspeccionar traza de ejecución**, podés seguir las acciones del harness y del copiloto
   cuando necesitás entender por qué un dato cambió o una acción quedó bloqueada.
 """)
@@ -141,8 +205,10 @@ def show_usage_guide():
         st.header("Si algo no funciona", anchor="ayuda")
         with st.expander("El micrófono o la transcripción no están disponibles"):
             st.markdown("""
-- **Permisos del navegador.** Al activar el micrófono, permití el acceso. Si ya lo rechazaste,
-  revisá los permisos del sitio desde el ícono junto a la dirección.
+- **El medidor no se mueve.** Revisá el permiso de micrófono desde el ícono junto a la dirección y
+  probá otra entrada en **Entrada de audio**. Elegí el micrófono de la notebook si usás su entrada interna.
+- **El medidor se mueve pero no toma la pregunta.** Probá **Grabar pregunta → Transcribir pregunta**.
+- **El botón de transcripción de archivos está gris.** Cargá un archivo compatible y verificá que la API tenga Whisper habilitado.
 - **API local.** Al iniciar FastAPI, configurá **ECH_FFMPEG**, **ECH_WHISPER_CLI**
   y **ECH_WHISPER_MODEL** con las rutas a FFmpeg, whisper.cpp y un modelo multilingüe.
   **ECH_WHISPER_MODEL_LIVE** permite elegir un modelo más liviano para voz en vivo.

@@ -34,7 +34,7 @@ El panel usa `ECH_BACKEND` para localizar la API. Su valor predeterminado es `ht
 
 ## Recorrido para la demo
 
-La pestaña **Cómo usar** incluye una demo ilustrada desde la primera pregunta hasta la aprobación de una unidad y una guía por función.
+La pestaña **Cómo usar** incluye una demo ilustrada de la llamada, despacho, audio, voz, START, incidentes y laboratorio. También reúne preguntas de prueba para los 13 escenarios. En una copia local con `var/demo/recorrido.mp4`, la pestaña muestra la grabación de pantalla.
 
 1. Desde **Inicio**, pulsar **Simular una llamada**, elegir **Dos ubicaciones en una llamada** y pulsar **Iniciar simulación**. Los controles y el proveedor se eligen en **Configuración avanzada**. La primera intervención ubica al testigo en el kiosco. La ubicación del choque está pendiente.
 2. En **Tu próxima pregunta**, pulsar **Usar pregunta sugerida** o escribir **¿Dónde ocurrió el incidente?**. Revisar el texto y pulsar **Preguntar**. Abrir la carta y ver el valor propuesto y la cita del turno 3.
