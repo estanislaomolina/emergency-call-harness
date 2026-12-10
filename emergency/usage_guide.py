@@ -34,9 +34,9 @@ DEMO = (
          "Aparece **Dirección confirmada para el despacho** y se habilita **Proponer asignación**.",
          "Confirmar habilita una acción sobre la flota. Si el dato ya está bien, alcanza un clic."),
         ("despacho", "Armá una propuesta",
-         "Elegí **ambulancia** como tipo de unidad y pulsá **Proponer asignación**. Como alternativa, "
-         "en **Copiloto** podés pulsar **Pedir ayuda al copiloto** para que sugiera una unidad. "
-         "Si el mapa no responde, podés seguir con la dirección que confirmaste.",
+         "En **Planes**, pulsá **Proponer unidad con el copiloto**. El sistema consulta la flota y "
+         "sugiere una unidad para el choque. También podés elegir el tipo y pulsar **Proponer asignación**. "
+         "Con la dirección confirmada, podés hacer este paso aunque el mapa esté caído.",
          "En **Planes** aparece la unidad propuesta. En la flota todavía figura como **Libre**.",
          "El harness permite preparar un plan y reserva la asignación para la decisión del operador."),
         ("demo-aprobacion", "Aprobá y observá el cambio",
@@ -49,7 +49,9 @@ DEMO = (
          "En **Inicio**, entrá a **Cargar audio**, elegí una grabación autorizada de hasta dos minutos y 8 MiB "
          "y pulsá **Transcribir e iniciar revisión**. Seleccioná un **Segmento de la grabación**, escuchalo "
          "y elegí **Quién habla**. Si el texto está mal, corregilo y pulsá **Guardar revisión del segmento**. "
-         "Para reproducir el caso del equipo, usá la grabación escenificada **espagnol_1.1**, "
+         "Para reproducir el caso del equipo, usá la grabación escenificada **espagnol_1.1** "
+         "(testigo en castellano y operador en francés). Para un audio enteramente en castellano, "
+         "cargá tu propia grabación de práctica y elegí **Castellano**. Con el caso del equipo, "
          "marcá los segmentos 3 y 5 como **Testigo** y corregí el segmento 3 de "
          "«Estoy en Boulogne-Brest» a «Estoy en Bourg-en-Bresse». "
          "[Abrir el corpus de audio](https://huggingface.co/datasets/SoumiaDermouche/multilingual-emergency-calls)",
@@ -60,8 +62,10 @@ DEMO = (
         ("voz", "Probá la llamada por micrófono",
          "Para practicar con el caso del choque, elegí **Inicio → Retomar la última simulación**. "
          "Aprobar el despacho guarda el plan y podés seguir con la entrevista del mismo caso. "
-         "Pulsá **Abrir llamada por voz**, activá el micrófono y preguntá "
-         "«¿Qué pasó?». Mientras habla el testigo, empezá a hablar. Cuando termines, pulsá "
+         "Pulsá **Abrir llamada por voz** y **Activar micrófono**. Elegí la entrada de tu compu "
+         "y comprobá que la barra de nivel se mueva. Preguntá «¿Qué pasó?» y hacé una pausa. "
+         "Si no toma la pregunta, pulsá **Grabar pregunta**, hablá y pulsá **Transcribir pregunta**. "
+         "Para probar una interrupción, hablá mientras responde el testigo. Cuando termines, pulsá "
          "**Detener micrófono** y cerrá la pestaña de voz. El caso queda guardado en **Incidentes**. "
          "Para revisar una pregunta antes de enviarla, usá la casilla de la página "
          "de voz o elegí **Micrófono** dentro de la conversación para grabar por turnos.",

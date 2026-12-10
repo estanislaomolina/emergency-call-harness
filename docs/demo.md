@@ -44,9 +44,9 @@ Mensaje: el harness no deja que el dato viejo quede sin revisar y conserva la ev
 
 ## 3. Copiloto, Georef y aprobación humana (3 min)
 
-1. En la llamada **Corrección de una altura**, abrir **Copiloto** → **Pedir ayuda al copiloto**. Mostrar las herramientas que usó: cargar la guía y buscar en Georef la ubicación de la carta, que devuelve un único candidato en Chascomús.
+1. Desde la llamada **Corrección de una altura**, abrir **Despacho** → **Buscar en el mapa con el copiloto**. Mostrar las herramientas que usó: cargar la guía y buscar en Georef la ubicación de la carta, que devuelve un único candidato en Chascomús.
 2. **Despacho** → elegir el incidente. Si Georef encontró un candidato correcto, usar **Confirmar candidato**. Si la dirección de la carta ya es correcta, usar **Confirmar esta dirección**. Sólo el operador puede hacerlo.
-3. Pedir de nuevo el copiloto: propone una unidad libre con su justificación (con reglas locales, la dotación de bomberos más cercana, por tratarse de humo). La flota todavía no cambia.
+3. Pulsar **Proponer unidad con el copiloto**: propone una unidad libre con su justificación (con reglas locales, la dotación de bomberos más cercana, por tratarse de humo). La flota todavía no cambia.
 4. **Aprobar asignación**: recién ahí la unidad pasa a *Asignada*.
 
 ## 4. Segunda llamada y recurso ocupado (2 min)

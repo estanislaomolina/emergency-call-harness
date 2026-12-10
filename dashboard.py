@@ -18,10 +18,15 @@ if "workspace" not in st.session_state:
     st.session_state.workspace = secrets.token_urlsafe(32)
 
 
+@st.cache_resource
+def backend_client(base_url):
+    return httpx.Client(base_url=base_url, timeout=600, trust_env=False)
+
+
 def api(method, path, *, warn_status=(), **kwargs):
     try:
-        response = httpx.request(method, BASE + path, headers={"X-Workspace": st.session_state.workspace},
-                                 timeout=600, **kwargs)
+        response = backend_client(BASE).request(
+            method, path, headers={"X-Workspace": st.session_state.workspace}, **kwargs)
         if response.status_code in warn_status:
             st.warning(response.json().get('detail', 'No se pudo completar la consulta.'))
             return None
@@ -123,7 +128,7 @@ COPILOT_MESSAGES = {
     "load_skill": "Consultó el paso correspondiente de la guía.",
     "geocode_card_location": "Consultó la dirección en Georef. Revisá los resultados en Despacho.",
     "list_units": "Consultó qué unidades están libres.",
-    "propose_plan": "Preparó una propuesta. Podés revisarla y aprobarla en Despacho.",
+    "propose_plan": "Preparó una propuesta. Revisá el plan de abajo antes de aprobarlo.",
 }
 
 COPILOT_RECOVERY = {
@@ -138,12 +143,18 @@ def open_dispatch(sid):
     navigate("Despacho simulado")
 
 
-def copilot_panel(sid, state, *, from_call=False):
+def copilot_panel(sid, state, *, has_location, confirmed):
     with st.container(border=True, key=f"copilot-{sid}"):
         st.subheader(":material/assistant: Copiloto")
-        st.write("Usalo si necesitás otra pregunta o querés que sugiera una unidad para el despacho simulado.")
-        if st.button("Pedir ayuda al copiloto", type="primary", icon=":material/arrow_forward:",
-                     key=f"run-copilot-{sid}-{state['version']}"):
+        if not has_location:
+            st.caption("Primero necesitás saber dónde ocurrió el incidente.")
+        elif confirmed:
+            st.caption("El copiloto consulta qué unidades ficticias están libres y prepara una propuesta para tu aprobación.")
+        else:
+            st.caption("Buscá la dirección en el mapa o confirmala si ya está bien. Con la dirección confirmada, el copiloto puede proponer una unidad.")
+        action = "Proponer unidad con el copiloto" if confirmed else "Buscar en el mapa con el copiloto"
+        if st.button(action, type="primary", icon=":material/arrow_forward:",
+                     key=f"run-copilot-{sid}-{state['version']}", disabled=not has_location):
             with st.spinner("El copiloto está revisando el incidente…"):
                 api("POST", f"/sessions/{sid}/copilot", json={"version": state["version"]})
             st.rerun()
@@ -167,10 +178,6 @@ def copilot_panel(sid, state, *, from_call=False):
             reason = (event["detail"] or "").split(" ", 1)[0]
             st.warning(COPILOT_RECOVERY.get(reason, "El copiloto no pudo completar una acción. "
                                           "Podés continuar con el registro y revisar el detalle técnico."))
-        if from_call:
-            if any(event["action"] == "suggest_question" and event["status"] == "ok" for event in recent):
-                st.markdown("[Ver la sugerencia en Tu próxima pregunta](#tu-proxima-pregunta)")
-            st.button("Ir a Despacho", icon=":material/arrow_forward:", on_click=open_dispatch, args=(sid,))
 
 
 def ask_testigo(sid, state):
@@ -584,6 +591,7 @@ if page == "Despacho simulado":
             api("POST", f"/cad/{sid}/plans", json={"version":state["version"],"kind":kind})
             st.rerun()
         st.subheader("Planes")
+        copilot_panel(sid, state, has_location=bool(entry.get("value")), confirmed=confirmed)
         labels = {"proposed":"Propuesto", "approved":"Aprobado", "released":"Liberado", "rejected":"Rechazado"}
         actions = {"proposed":[("approve", "Aprobar asignación"), ("reject", "Rechazar")],
                    "approved":[("release", "Liberar recurso")]}
@@ -597,7 +605,6 @@ if page == "Despacho simulado":
                 if st.button(label, key=f"{plan['id']}-{action}", disabled=stale):
                     api("POST", f"/cad/{sid}/plans/{plan['id']}", json={"action":action})
                     st.rerun()
-    copilot_panel(sid, state)
     st.stop()
 
 if page == "Laboratorio":
@@ -678,7 +685,7 @@ with right:
     show_card(state)
     edit_card(sid, state)
     triage_panel(sid, state)
-copilot_panel(sid, state, from_call=True)
+st.button("Ir a Despacho", icon=":material/arrow_forward:", on_click=open_dispatch, args=(sid,))
 with st.expander("Guía y reconexión"):
     show_skill(sid, state, show_question=False)
     if st.button("Simular corte y reconexión"):

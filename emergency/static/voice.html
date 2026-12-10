@@ -9,7 +9,7 @@
   h1 { font-size: 1.4rem; margin-bottom: .2rem; }
   .muted { color: #666; font-size: .9rem; }
   .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: .8rem 0; }
-  button { padding: .45rem .9rem; border-radius: 6px; border: 1px solid #999; background: #fff; cursor: pointer; }
+  button, select { padding: .45rem .9rem; border-radius: 6px; border: 1px solid #999; background: #fff; cursor: pointer; }
   button.primary { background: #c62828; color: #fff; border-color: #c62828; }
   button:disabled { opacity: .5; cursor: default; }
   #meter { width: 160px; height: 10px; background: #eee; border-radius: 5px; overflow: hidden; }
@@ -33,6 +33,14 @@
   <div id="meter" title="Nivel del micrófono"><div id="level"></div></div>
   <output id="status" aria-live="polite">Micrófono apagado</output>
 </div>
+<div class="row">
+  <label for="microphoneDevice">Entrada de audio</label>
+  <select id="microphoneDevice" aria-describedby="micHelp">
+    <option value="">Predeterminada del navegador</option>
+  </select>
+  <button id="recordQuestion" disabled>Grabar pregunta</button>
+</div>
+<p class="muted" id="micHelp">Si el nivel no se mueve, cambiá la entrada. Si la detección automática no toma tu pregunta, pulsá Grabar pregunta.</p>
 <div class="row">
   <label><input type="checkbox" id="review"> Revisar la pregunta antes de enviarla</label>
 </div>
@@ -95,6 +103,8 @@ async function load() {
   for (const turn of state.turns) say(turn.role === "operator" ? "op" : "w", turn.text);
   $("suggestion").textContent = state.question ? "Sugerencia · " + state.question : "";
   sttEnabled = (await (await fetch("/audio/capabilities")).json()).enabled;
+  if (audio) $("recordQuestion").disabled = !sttEnabled;
+  if (navigator.mediaDevices?.enumerateDevices) await refreshInputs();
   if (!sttEnabled) status("STT local sin configurar: usá el texto. La detección de voz igual interrumpe al testigo.");
 }
 
@@ -253,8 +263,10 @@ async function ask(text, marks = {}) {
 
 /* ---------- Microphone, VAD and WAV capture ---------- */
 let audio = null;   // {context, stream, source, processor}
+let manual = null;
+let transcribing = null;
 const VAD = {floor: 0.01, speaking: false, above: 0, below: 0, chunks: [], preroll: [], startedAt: 0, barged: false};
-const FRAME_ABOVE = 5, FRAME_BELOW = 24, PREROLL_FRAMES = 8, MIN_UTTERANCE_MS = 400;
+const FRAME_ABOVE = 4, FRAME_BELOW = 18, PREROLL_FRAMES = 8, MIN_UTTERANCE_MS = 400;
 
 function rms(samples) {
   let sum = 0;
@@ -265,8 +277,14 @@ function rms(samples) {
 function onFrame(samples) {
   const level = rms(samples);
   $("level").style.width = Math.min(100, level * 600) + "%";
+  if (transcribing) return;
+  if (manual) {
+    manual.chunks.push(new Float32Array(samples));
+    if (performance.now() - manual.startedAt >= 25000) finishManual();
+    return;
+  }
   // The witness voice leaks into the microphone: require more energy while it plays.
-  const threshold = Math.max(0.02, VAD.floor * 3) * (witnessActive() ? 2 : 1);
+  const threshold = Math.max(0.012, VAD.floor * 3) * (witnessActive() ? 2 : 1);
   const copy = new Float32Array(samples);
   if (!VAD.speaking) {
     VAD.preroll.push(copy);
@@ -307,70 +325,158 @@ function wav(chunks, rate) {
   return new Blob([view], {type: "audio/wav"});
 }
 
-async function endSpeech() {
-  VAD.speaking = false;
-  VAD.above = 0;
+function resetDetection() {
+  Object.assign(VAD, {floor: 0.01, speaking: false, above: 0, below: 0, chunks: [], preroll: [], barged: false});
+}
+
+function endSpeech() {
   const duration = performance.now() - VAD.startedAt;
   const chunks = VAD.chunks;
-  VAD.chunks = [];
+  const barged = VAD.barged;
+  resetDetection();
   if (duration < MIN_UTTERANCE_MS) {
-    status(VAD.barged ? "Ruido breve: posible falso disparo" : "Micrófono activo");
-    if (VAD.barged) postEvent({generation: generation, outcome: "false_trigger", timings: {}});
+    status(barged ? "Ruido breve: posible falso disparo" : "Micrófono activo");
+    if (barged) postEvent({generation, outcome: "false_trigger", timings: {}});
     return;
   }
+  if (audio) transcribeSpeech(chunks, audio.context.sampleRate);
+}
+
+async function transcribeSpeech(chunks, sampleRate) {
+  if (!sttEnabled) { status("La transcripción local está desactivada. Podés escribir tu pregunta."); return; }
+  if (!chunks.length || transcribing) return;
+  const controller = new AbortController();
+  transcribing = controller;
+  $("recordQuestion").disabled = true;
   const marks = {speechEnd: performance.now()};
-  if (!sttEnabled) { status("STT local sin configurar: escribí la pregunta."); return; }
   status("Transcribiendo…");
-  const response = await fetch("/audio/transcribe?language=es&purpose=live", {
-    method: "POST", body: wav(chunks, audio.context.sampleRate)});
-  marks.sttDone = performance.now();
-  if (!response.ok) { status("No se pudo transcribir la pregunta."); return; }
-  const text = (await response.json()).map(s => s.text).join(" ").trim().slice(0, 1000);
-  if (!text) { status("No se reconoció texto."); return; }
-  if ($("review").checked) {
-    $("draftText").value = text;
-    $("draft").hidden = false;
-    $("draft").marks = marks;
-    status("Revisá la pregunta");
-  } else {
-    ask(text, marks);
+  try {
+    const response = await fetch("/audio/transcribe?language=es&purpose=live", {
+      method: "POST", body: wav(chunks, sampleRate), signal: controller.signal});
+    marks.sttDone = performance.now();
+    if (!response.ok) { status("No se pudo transcribir. Probá Grabar pregunta o elegí otra entrada."); return; }
+    const text = (await response.json()).map(s => s.text).join(" ").trim().slice(0, 1000);
+    if (!text) { status("No se reconoció texto. Probá acercarte al micrófono."); return; }
+    if ($("review").checked) {
+      $("draftText").value = text;
+      $("draft").hidden = false;
+      $("draft").marks = marks;
+      status("Revisá la pregunta");
+    } else {
+      ask(text, marks);
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") status("Se perdió la conexión con el transcriptor. Podés volver a intentar.");
+  } finally {
+    if (transcribing === controller) {
+      transcribing = null;
+      $("recordQuestion").disabled = !audio;
+    }
+  }
+}
+
+function finishManual() {
+  if (!manual || !audio) return;
+  const {chunks} = manual;
+  manual = null;
+  $("recordQuestion").textContent = "Grabar pregunta";
+  transcribeSpeech(chunks, audio.context.sampleRate);
+}
+
+async function refreshInputs() {
+  try {
+    const input = $("microphoneDevice");
+    const previous = input.value;
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    input.replaceChildren(new Option("Predeterminada del navegador", ""));
+    for (const device of devices.filter(item => item.kind === "audioinput" && item.deviceId && item.deviceId !== "default")) {
+      input.add(new Option(device.label || "Micrófono " + input.options.length, device.deviceId));
+    }
+    if ([...input.options].some(option => option.value === previous)) input.value = previous;
+  } catch (_) {
+    // The default input still works when device enumeration is unavailable.
   }
 }
 
 async function startMic() {
+  $("mic").disabled = true;
+  $("microphoneDevice").disabled = true;
+  status("Abriendo micrófono…");
+  let context, stream;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}});
-    const context = new AudioContext();
+    if (!navigator.mediaDevices?.getUserMedia) {
+      status("El navegador no permite abrir el micrófono en esta dirección. Abrí la demo desde localhost.");
+      return;
+    }
+    context = new AudioContext();
+    // Resume from the user's click before waiting for the permission prompt.
+    await context.resume();
+    const deviceId = $("microphoneDevice").value;
+    stream = await navigator.mediaDevices.getUserMedia({audio: {
+      echoCancellation: true, noiseSuppression: true, ...(deviceId ? {deviceId: {exact: deviceId}} : {}),
+    }});
     const source = context.createMediaStreamSource(stream);
     const processor = context.createScriptProcessor(2048, 1, 1);
     processor.onaudioprocess = (event) => onFrame(event.inputBuffer.getChannelData(0));
     source.connect(processor);
     processor.connect(context.destination);
     audio = {context, stream, source, processor};
-    $("mic").disabled = true;
     $("stop").disabled = false;
-    status("Micrófono activo");
+    $("recordQuestion").disabled = !sttEnabled;
+    const track = stream.getAudioTracks()[0];
+    status(track.label ? "Micrófono activo · " + track.label : "Micrófono activo");
+    await refreshInputs();
   } catch (error) {
-    status("No se pudo abrir el micrófono.");
+    stream?.getTracks().forEach(track => track.stop());
+    if (context && context.state !== "closed") context.close().catch(() => {});
+    const hints = {
+      NotAllowedError: "El navegador bloqueó el micrófono. Permitilo desde el ícono junto a la dirección.",
+      NotFoundError: "El navegador no encontró un micrófono. Revisá la entrada de sonido de Windows.",
+      NotReadableError: "El micrófono no se pudo usar. Probá otra entrada o cerrá la app que lo está usando.",
+      OverconstrainedError: "Esa entrada ya no está disponible. Elegí la predeterminada u otro micrófono.",
+    };
+    status(hints[error.name] || "No se pudo abrir el micrófono. Probá otra entrada.");
+  } finally {
+    $("mic").disabled = Boolean(audio);
+    $("microphoneDevice").disabled = false;
   }
 }
 
 function stopMic() {
   if (!audio) return;
+  transcribing?.abort();
+  transcribing = null;
   audio.processor.disconnect();
   audio.source.disconnect();
-  audio.stream.getTracks().forEach(t => t.stop());
-  audio.context.close();
+  audio.stream.getTracks().forEach(track => track.stop());
+  audio.context.close().catch(() => {});
   audio = null;
-  VAD.speaking = false;
+  manual = null;
+  resetDetection();
   $("mic").disabled = false;
   $("stop").disabled = true;
+  $("recordQuestion").disabled = true;
+  $("recordQuestion").textContent = "Grabar pregunta";
   $("level").style.width = "0";
   status("Micrófono apagado");
 }
 
 $("mic").onclick = startMic;
 $("stop").onclick = stopMic;
+$("microphoneDevice").onchange = () => {
+  if (!audio) return;
+  stopMic();
+  startMic();
+};
+$("recordQuestion").onclick = () => {
+  if (!audio || transcribing) return;
+  if (manual) { finishManual(); return; }
+  resetDetection();
+  if (witnessActive()) bargeIn();
+  manual = {chunks: [], startedAt: performance.now()};
+  $("recordQuestion").textContent = "Transcribir pregunta";
+  status("Grabando tu pregunta…");
+};
 $("textForm").onsubmit = (event) => {
   event.preventDefault();
   const text = $("textQuestion").value.trim();

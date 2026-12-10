@@ -89,7 +89,7 @@ def params_for(place: Place) -> dict:
 
 def search(place_id: str) -> Lookup:
     place = places()[place_id]
-    response = httpx.get(ENDPOINT, params={**params_for(place), "max": 5}, timeout=8)
+    response = httpx.get(ENDPOINT, params={**params_for(place), "max": 5}, timeout=3)
     response.raise_for_status()
     return parse(place, response.json())
 
