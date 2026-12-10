@@ -357,7 +357,8 @@ def home():
         st.button("Simular una llamada", type="primary", width="stretch",
                   on_click=navigate, args=("Nueva simulación",))
         if st.session_state.get("sid"):
-            st.button("Volver a la llamada en curso", width="stretch",
+            st.button("Retomar la última simulación", width="stretch",
+                      help="Abre la simulación guardada y te permite continuar la entrevista.",
                       on_click=navigate, args=("Llamada",))
     with audio.container(border=True, height="stretch"):
         st.subheader(":material/graphic_eq: Analizar un audio")

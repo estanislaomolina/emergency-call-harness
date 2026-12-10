@@ -57,7 +57,7 @@ Mensaje: el harness no deja que el dato viejo quede sin revisar y conserva la ev
 
 ## 5. Voz en vivo (2 min)
 
-1. Desde **Inicio**, elegir **Volver a la llamada en curso** → **Abrir llamada por voz**. Activar el micrófono y preguntar «¿Qué pasó?».
+1. Desde **Inicio**, elegir **Retomar la última simulación** → **Abrir llamada por voz**. Activar el micrófono y preguntar «¿Qué pasó?».
 2. Mientras el testigo responde, empezar a hablar: la voz se corta sola. Mostrar en la traza `voice_interrupted` y los tiempos del turno.
 
 ## Cierre

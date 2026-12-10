@@ -58,9 +58,12 @@ DEMO = (
          "La carta usa los fragmentos del testigo. Si cambia la transcripción que respalda un dato, "
          "el harness vuelve a evaluarlo."),
         ("voz", "Probá la llamada por micrófono",
-         "Volvé a una simulación y pulsá **Abrir llamada por voz**. Activá el micrófono y preguntá "
+         "Para practicar con el caso del choque, elegí **Inicio → Retomar la última simulación**. "
+         "Aprobar el despacho guarda el plan y podés seguir con la entrevista del mismo caso. "
+         "Pulsá **Abrir llamada por voz**, activá el micrófono y preguntá "
          "«¿Qué pasó?». Mientras habla el testigo, empezá a hablar. Cuando termines, pulsá "
-         "**Detener micrófono**. Para revisar una pregunta antes de enviarla, usá la casilla de la página "
+         "**Detener micrófono** y cerrá la pestaña de voz. El caso queda guardado en **Incidentes**. "
+         "Para revisar una pregunta antes de enviarla, usá la casilla de la página "
          "de voz o elegí **Micrófono** dentro de la conversación para grabar por turnos.",
          "La aplicación corta la respuesta del testigo y toma tu nueva pregunta. Con Whisper "
          "deshabilitado podés probar el mismo testigo con **Pregunta escrita**.",
@@ -123,6 +126,7 @@ def show_usage_guide():
             st.markdown("""
 - En **Nueva simulación → Configuración avanzada**, elegí controles y proveedor. **API de modelo**
   aparece si se habilitó ese proveedor en el entorno.
+- **Nueva simulación** abre otro caso. Las conversaciones que ya hiciste permanecen en **Incidentes**.
 - En **Guía y reconexión**, usá **Simular corte y reconexión** para practicar qué preguntar cuando
   vuelve a conectarse el testigo. La guía cambia de paso según lo que pasa en la conversación.
 - En **Inspeccionar traza de ejecución**, podés seguir las acciones del harness y del copiloto
