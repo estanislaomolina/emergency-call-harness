@@ -5,25 +5,18 @@ Duración estimada: 12 minutos. Todo ocurre sobre casos ficticios o escenificado
 ## Preparación
 
 1. Levantar Docker con STT: `ECH_STT_MODEL_FILE=<ruta>/ggml-medium.bin ECH_STT_LIVE_MODEL_FILE=<ruta>/ggml-small.bin docker compose -f compose.yaml -f compose.stt.yaml up --build -d`.
-2. Para usar el modelo de la GPU del laboratorio, abrir el túnel y completar `.env` según [lab-gpu.md](lab-gpu.md), con `ECH_ALLOW_REMOTE=1`. Sin modelo, la demo funciona con reglas locales, salvo la extracción sobre audio real (paso 1).
-3. Descargar el audio `espagnol_2.5` de [Multilingual Emergency Calls](https://huggingface.co/datasets/SoumiaDermouche/multilingual-emergency-calls) (Etalab 2.0; citar la fuente en pantalla).
+2. Para usar el modelo de la GPU del laboratorio, abrir el túnel y completar `.env` según [lab-gpu.md](lab-gpu.md), con `ECH_ALLOW_REMOTE=1`. Para el recorrido del video, usar reglas locales.
+3. Tener a mano `demo_castellano.wav` o una grabación de práctica autorizada en castellano.
 4. Abrir el panel en una ventana limpia, para que el registro empiece vacío.
 
 ## 1. Un dato dudoso en una grabación (3 min)
 
-1. **Inicio** → **Cargar audio** → subir `espagnol_2.5`, idioma castellano, extractor **API de modelo**.
-2. Mostrar que los segmentos empiezan sin hablante identificado y que la guía carga el nodo **Revisar un segmento ambiguo**.
-3. Marcar los segmentos del testigo. En el de la dirección, el STT escribió algo como «12 entas de ti el Meximio».
-4. Reproducir ese segmento, corregir el texto a «12 impasse des Tilleuls, Meximieux» y guardar.
-5. Mostrar en la carta el segmento y la revisión de la que sale el dato, y en la traza `invalidate` y `reevaluate`.
+1. **Inicio** → **Cargar audio** → subir `demo_castellano.wav`, elegir **Castellano** y **Reglas locales**.
+2. En el fragmento «Vi un choque… Estoy en el kiosco…», elegir **Testigo** en **Quién habla**.
+3. Escuchar ese tramo. En la corrida con Whisper base de la demo, **Las Acacias** se escribió «las acasias». Corregirlo si aparece así y guardar. Si la transcripción ya está bien, guardar el hablante.
+4. Marcar como **Testigo** también el segmento que ubica el choque frente a **Los Tilos 142**. Mostrar en la carta los dos lugares y el segmento que respalda cada uno.
 
-**Sin modelo (reglas locales):** usar `espagnol_1.1`. El STT medium transcribe la ciudad del testigo, Bourg-en-Bresse, como «Estoy en Boulogne-Brest», que es otra ciudad, y las reglas la registran como **Ubicación del llamante** desde el segmento 3. Marcar como testigo los segmentos 3 y 5, escuchar el segmento 3, corregirlo a «Estoy en Bourg-en-Bresse.» y guardar. La traza muestra `invalidate` (revisión 1 a 2) y `reevaluate` con el cambio «Boulogne-Brest» a «Bourg-en-Bresse». Recorrido verificado el 2026-12-05 por la API con los segmentos de whisper.cpp medium. En la misma grabación, la calle «rue des Roseaux» sale como «Rue de Rousseau», pero las reglas no extraen esa frase: mostrarlo sólo con modelo.
-
-Mensaje: el harness no deja que el dato viejo quede sin revisar y conserva la evidencia de cada versión.
-
-- **Error:** el STT cambió una ciudad por otra que existe.
-- **Freno del harness:** el dato queda atado a su segmento y se invalida cuando el segmento cambia.
-- **Decisión del operador:** escuchar el audio y escribir lo que realmente se dijo.
+La carta se vuelve a evaluar al cambiar el hablante o la transcripción de un fragmento.
 
 ## 2. Contradicción y guía de recepción (2 min)
 

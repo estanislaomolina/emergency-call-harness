@@ -5,7 +5,13 @@ import streamlit as st
 
 ASSETS = Path(__file__).with_name("static") / "guide"
 PROJECT = ASSETS.parents[2]
-SPANISH_SAMPLE = PROJECT / "Audios para la demo" / "demo_castellano.wav"
+AUDIO_DIR = PROJECT / "Audios para la demo"
+AUDIO_SAMPLES = (
+    ("Choque del video", "demo_castellano.wav"),
+    ("Humo y corrección de una dirección", "humo_direccion_corregida.wav"),
+    ("Choque y cambio en el número de vehículos", "choque_cantidad_corregida.wav"),
+    ("Apagón con información incompleta", "apagon_dato_desconocido.wav"),
+)
 
 DEMO = (
     ("llamada", "Primera llamada", (
@@ -58,10 +64,14 @@ DEMO = (
 4. Los tramos donde se hacen las preguntas corresponden al **Operador**. Podés etiquetarlos del mismo modo.
    La ubicación del testigo y la del choque se completan con los dos tramos del testigo.
 
-**Alternativa del corpus.** Con **espagnol_1.1**, el testigo habla castellano y el operador francés.
-En la corrida con Whisper medium, «Estoy en Bourg-en-Bresse» apareció como «Estoy en Boulogne-Brest».
-Buscá esa frase escuchando el segmento, marcá **Testigo**, corregí el lugar y guardá. Los números de
-segmento y las palabras pueden variar con el modelo. [Abrir el corpus de audio](https://huggingface.co/datasets/SoumiaDermouche/multilingual-emergency-calls)
+**Si Whisper ya escribió «Las Acacias» correctamente**, con marcar el hablante y guardar alcanza.
+La numeración de segmentos puede variar. Guiate por lo que se escucha en cada fragmento.
+
+**Otros audios de práctica en castellano**
+
+- **Humo.** Escuchá los dos tramos que ubican el humo. Corregí a «El humo sale de Los Cedros 31» y «El humo sale de Los Cedros 13» si Whisper escribe algo distinto. Marcá ambos como **Testigo**.
+- **Choque.** Marcá «Veo tres autos» y el fragmento posterior «Veo dos autos y una moto» como **Testigo**. La carta se actualiza con la segunda descripción.
+- **Apagón.** Marcá «No sé si hay personas afectadas» como **Testigo**. Ese campo queda pendiente.
 """,
          "La Carta de Llamada muestra el lugar del testigo y el del incidente. Debajo de cada dato "
          "se ve el fragmento de audio y la revisión que lo respalda.",
@@ -143,6 +153,16 @@ EXAMPLES = (
 )
 
 
+def audio_downloads():
+    samples = [(label, AUDIO_DIR / name) for label, name in AUDIO_SAMPLES if (AUDIO_DIR / name).is_file()]
+    if not samples:
+        return
+    with st.expander("Descargar audios de práctica en castellano"):
+        st.caption("Son diálogos ficticios grabados con voces sintéticas.")
+        for label, path in samples:
+            st.download_button(label, path.read_bytes(), file_name=path.name, mime="audio/wav")
+
+
 def show_usage_guide():
     with st.container(key="usage_guide"):
         st.header("Cómo usar Emergency Call Harness")
@@ -163,9 +183,8 @@ def show_usage_guide():
                 with st.container(border=True):
                     st.subheader(f"{step}. {title}")
                     st.markdown("**Qué hacer**")
-                    if image == "audio" and SPANISH_SAMPLE.is_file():
-                        st.download_button("Descargar audio de práctica en castellano", SPANISH_SAMPLE.read_bytes(),
-                                           file_name=SPANISH_SAMPLE.name, mime="audio/wav")
+                    if image == "audio":
+                        audio_downloads()
                     st.markdown(action)
                     if image == "start":
                         st.markdown("\n".join(f"{i}. {question}" for i, question in enumerate(START_QUESTIONS, 1)))
