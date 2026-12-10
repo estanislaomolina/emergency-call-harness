@@ -5,7 +5,6 @@ import streamlit as st
 
 ASSETS = Path(__file__).with_name("static") / "guide"
 PROJECT = ASSETS.parents[2]
-VIDEO = PROJECT / "var" / "demo" / "recorrido.mp4"
 SPANISH_SAMPLE = PROJECT / "Audios para la demo" / "demo_castellano.wav"
 
 DEMO = (
@@ -147,9 +146,8 @@ EXAMPLES = (
 def show_usage_guide():
     with st.container(key="usage_guide"):
         st.header("Cómo usar Emergency Call Harness")
-        if VIDEO.is_file():
-            with st.expander("Ver la grabación de pantalla"):
-                st.video(VIDEO, format="video/mp4")
+        with st.expander("Ver la grabación de pantalla"):
+            st.video(ASSETS / "recorrido.mp4", format="video/mp4")
         st.subheader("Demo paso a paso")
         st.write("Seguí las capturas y comprobá el resultado de cada prueba.")
         st.info("La llamada por texto, el despacho, START, el registro y el laboratorio se pueden probar con reglas locales. "
