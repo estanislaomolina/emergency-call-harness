@@ -165,9 +165,9 @@ def main():
         expect(page.get_by_text("Inyección de fallos", exact=True)).to_be_visible()
         page.get_by_role("button", name="Cómo usar", exact=True).click()
         expect(page.get_by_role("heading", name="Cómo usar Emergency Call Harness")).to_be_visible()
-        expect(page.get_by_role("heading", name="Reproducir y evaluar un escenario")).to_be_visible()
+        expect(page.get_by_role("heading", name="12. Reproducí y evaluá un escenario")).to_be_visible()
         expect(page.get_by_role("heading", name="Demo paso a paso")).to_be_visible()
-        expect(page.locator(".st-key-usage_guide img")).to_have_count(11)
+        expect(page.locator(".st-key-usage_guide img")).to_have_count(12)
         assert not page.locator('[data-testid="stException"]').count()
         if args.voice:
             check_voice(browser, args.url)
