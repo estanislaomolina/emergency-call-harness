@@ -152,6 +152,10 @@ def main():
         page.get_by_role("button", name="Laboratorio", exact=True).click()
         page.get_by_role("button", name="Reproducir escenario").click()
         expect(page.get_by_text("Inyección de fallos", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Cómo usar", exact=True).click()
+        expect(page.get_by_role("heading", name="Cómo usar Emergency Call Harness")).to_be_visible()
+        expect(page.get_by_role("heading", name="Reproducir y evaluar un escenario")).to_be_visible()
+        expect(page.locator(".st-key-usage_guide img")).to_have_count(8)
         assert not page.locator('[data-testid="stException"]').count()
         if args.voice:
             check_voice(browser, args.url)

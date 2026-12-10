@@ -8,6 +8,7 @@ import httpx
 import streamlit as st
 
 from emergency.contracts import LABELS
+from emergency.usage_guide import show_usage_guide
 
 st.set_page_config(page_title="Emergency Call Harness", page_icon="🎧", layout="wide")
 BASE = os.getenv("ECH_BACKEND", "http://127.0.0.1:8000").rstrip("/")
@@ -243,6 +244,8 @@ def navigation(page):
     [data-testid="stAppDeployButton"] {display: none;}
     .stMainBlockContainer {max-width: 72rem; padding-top: 2.2rem;}
     .st-key-simulation_setup {max-width: 47rem; margin-inline: auto;}
+    .st-key-usage_guide {max-width: 56rem; margin-inline: auto;}
+    .st-key-usage_guide img {border: 1px solid rgba(127,127,127,.28); border-radius: 8px;}
     .st-key-home_call [data-testid="stVerticalBlockBorderWrapper"] {border-color: #0f766e;}
     .st-key-primary_nav {padding-block: .35rem; border-block: 1px solid rgba(127,127,127,.24);}
     .st-key-primary_nav button {justify-content: center; min-height: 2.65rem;}
@@ -257,17 +260,18 @@ def navigation(page):
     @media (max-width: 640px) {
         .st-key-primary_nav [data-testid="stHorizontalBlock"] {gap: .15rem; flex-wrap: nowrap;}
         .st-key-primary_nav [data-testid="stColumn"] {min-width: 0 !important;}
-        .st-key-primary_nav button {padding-inline: .25rem;}
+        .st-key-primary_nav button {padding-inline: .1rem;}
+        .st-key-primary_nav button p {font-size: .75rem;}
     }
     </style>
     """)
     st.title("Emergency Call Harness")
     st.caption("Simulación educativa de llamadas de emergencia")
     targets = {"Inicio": "Inicio", "Incidentes": "Incidentes",
-               "Despacho simulado": "Despacho", "Laboratorio": "Laboratorio"}
+               "Despacho simulado": "Despacho", "Laboratorio": "Laboratorio", "Cómo usar": "Cómo usar"}
     active = "Inicio" if page in {"Nueva simulación", "Llamada", "Audio grabado"} else page
     with st.container(key="primary_nav"):
-        for column, (target, label) in zip(st.columns(4), targets.items()):
+        for column, (target, label) in zip(st.columns(len(targets)), targets.items()):
             column.button(label, type="primary" if active == target else "tertiary", width="stretch",
                           key=f"nav_{target}", on_click=navigate, args=(target,))
 
@@ -359,6 +363,10 @@ navigation(page)
 
 if page == "Inicio":
     home()
+    st.stop()
+
+if page == "Cómo usar":
+    show_usage_guide()
     st.stop()
 
 if page == "Audio grabado":
