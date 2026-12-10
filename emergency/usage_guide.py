@@ -5,6 +5,34 @@ import streamlit as st
 
 ASSETS = Path(__file__).with_name("static") / "guide"
 
+DEMO = (
+    ("inicio", "Elegí una llamada de prueba",
+     "En **Inicio**, pulsá **Simular una llamada**."),
+    ("nueva-simulacion", "Iniciá el escenario",
+     "Elegí **Dos ubicaciones en una llamada** y pulsá **Iniciar simulación**. "
+     "Para este recorrido podés dejar **Reglas locales**."),
+    ("demo-pregunta", "Cargá la pregunta con un clic",
+     "En **Tu próxima pregunta**, pulsá **Usar pregunta sugerida**. El texto aparece en "
+     "**Preguntale al testigo**. Podés editarlo y después pulsar **Preguntar** para enviarlo."),
+    ("llamada", "Leé la respuesta y verificá la ficha",
+     "El testigo aclara dónde ocurrió el choque. En la **Carta de Llamada**, compará el lugar "
+     "del incidente con el del testigo. Abrí **Confirmar o corregir un dato**, elegí "
+     "**Ubicación del incidente**, escribí **Los Tilos 142** y pulsá **Guardar revisión humana**."),
+    ("demo-copiloto", "Pedile ayuda al copiloto",
+     "Debajo de la conversación y la carta, pulsá **Pedir ayuda al copiloto**. "
+     "Leé **Última revisión** para saber qué pudo hacer. Si Georef no responde, "
+     "podés confirmar manualmente la dirección y continuar."),
+    ("despacho", "Revisá la propuesta antes de aprobar",
+     "Entrá a **Despacho** y elegí el incidente. La propuesta aparece en **Planes**. "
+     "Si todavía no hay una, elegí el tipo de unidad y pulsá **Proponer asignación**. "
+     "Compará el plan pendiente con la tabla de flota."),
+    ("demo-aprobacion", "Aprobá y verificá el cambio",
+     "Pulsá **Aprobar asignación**. La unidad pasa a **Asignada** y aparece **Liberar recurso**. "
+     "Todo sucede con la flota ficticia del ejercicio."),
+)
+DEMO_IMAGES = {image for image, _, _ in DEMO}
+
+
 SECTIONS = (
     ("inicio", "Empezar", """
 Desde **Inicio**, elegí **Simular una llamada** para practicar como operador o **Cargar audio**
@@ -20,14 +48,16 @@ o grabaciones autorizadas y evitá compartir la clave de tu registro.
 4. Pulsá **Iniciar simulación**. El testigo ficticio abre la conversación.
 """, "Formulario de nueva simulación con escenarios y controles avanzados."),
     ("llamada", "Entrevistar al testigo y revisar la carta", """
-1. En **Entrada del operador**, elegí **Texto**. Escribí «¿Dónde ocurrió el incidente?» en
-   **Preguntale al testigo** y pulsá **Preguntar**.
+1. En **Entrada del operador**, elegí **Texto**. Podés escribir tu propia pregunta o pulsar
+   **Usar pregunta sugerida** para cargarla en el campo. Revisala y pulsá **Preguntar**.
 2. Compará **Conversación** con **Carta de Llamada**. En el primer escenario, la carta distingue
    el kiosco donde está el testigo del lugar del choque. Debajo de cada dato extraído aparece su cita.
 3. Para fijar un dato, abrí **Confirmar o corregir un dato**, elegí el campo y pulsá
    **Guardar revisión humana**. Dejá el valor vacío si sigue siendo desconocido.
-4. Abrí **Copiloto → Pedir ayuda al copiloto** si querés una pregunta sugerida o consultar qué
-   herramientas usó. Para explorar la guía, probá **Simular corte y reconexión**.
+4. En la tarjeta **Copiloto**, pulsá **Pedir ayuda al copiloto** y leé **Última revisión**.
+   Las preguntas nuevas aparecen en **Tu próxima pregunta**. Si Georef falla, confirmá el lugar
+   manualmente desde **Despacho**. Para explorar el corte de una llamada, abrí **Guía y reconexión**
+   y pulsá **Simular corte y reconexión**.
 5. Al pie de la pantalla, **Inspeccionar traza de ejecución** muestra las acciones del harness,
    incluida la protección de una corrección del operador.
 
@@ -100,15 +130,26 @@ Si querés volver a la última simulación en curso, andá a **Inicio → Volver
 def show_usage_guide():
     with st.container(key="usage_guide"):
         st.header("Cómo usar Emergency Call Harness")
-        st.caption("Guía de la simulación, desde la primera llamada hasta la evaluación.")
+        st.markdown("[Seguir la demo paso a paso](#demo) · [Consultar otras funciones](#funciones) · "
+                    "[Si algo no funciona](#ayuda)")
+        st.header("Demo paso a paso", anchor="demo")
+        st.caption("Seguí el mismo caso desde la primera pregunta hasta la aprobación de una unidad ficticia.")
+        for step, (image, title, instructions) in enumerate(DEMO, start=1):
+            with st.container(border=True):
+                st.subheader(f"{step}. {title}")
+                st.markdown(instructions)
+                st.image(ASSETS / f"{image}.webp", width="stretch")
+
+        st.divider()
+        st.header("Guía por función", anchor="funciones")
         links = [f"[{title}](#{anchor})" for anchor, title, _, _ in SECTIONS]
-        st.markdown(" · ".join([*links, "[Si algo no funciona](#ayuda)"]))
+        st.markdown(" · ".join(links))
         for anchor, title, instructions, caption in SECTIONS:
             st.divider()
             st.header(title, anchor=anchor)
             st.markdown(instructions)
-            st.image(ASSETS / f"{anchor}.webp", caption=caption, width="stretch")
-
+            if anchor not in DEMO_IMAGES:
+                st.image(ASSETS / f"{anchor}.webp", caption=caption, width="stretch")
 
         st.divider()
         st.header("Si algo no funciona", anchor="ayuda")

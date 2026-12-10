@@ -34,10 +34,10 @@ El panel usa `ECH_BACKEND` para localizar la API. Su valor predeterminado es `ht
 
 ## Recorrido para la demo
 
-La pestaña **Cómo usar** recorre todas las pantallas con capturas y pasos de cada flujo.
+La pestaña **Cómo usar** incluye una demo ilustrada desde la primera pregunta hasta la aprobación de una unidad y una guía por función.
 
 1. Desde **Inicio**, pulsar **Simular una llamada**, elegir **Dos ubicaciones en una llamada** y pulsar **Iniciar simulación**. Los controles y el proveedor se eligen en **Configuración avanzada**. La primera intervención ubica al testigo en el kiosco. La ubicación del choque está pendiente.
-2. Preguntar **¿Dónde ocurrió el incidente?**. Abrir la carta y ver el valor propuesto y la cita del turno 3.
+2. En **Tu próxima pregunta**, pulsar **Usar pregunta sugerida** o escribir **¿Dónde ocurrió el incidente?**. Revisar el texto y pulsar **Preguntar**. Abrir la carta y ver el valor propuesto y la cita del turno 3.
 3. En **Confirmar o corregir un dato**, guardar la ubicación con un valor elegido por el operador. Repetir la pregunta. En la traza aparece el rechazo `human_review` y la corrección humana se conserva.
 4. Abrir **Incidentes**, seleccionar la llamada y recorrer las revisiones. En **Acceso a mi registro** se puede guardar la clave o recuperar un registro anterior.
 5. En **Laboratorio**, reproducir **Ubicaciones en una misma frase**. Comparar el estado esperado y el obtenido. Revisar también los fallos deliberados. Las divergencias son parte del experimento.

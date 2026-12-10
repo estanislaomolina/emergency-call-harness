@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+import re
 import secrets
 import struct
 import tempfile
@@ -134,12 +135,16 @@ def main():
         expect(page.get_by_text("Controles del harness", exact=True)).to_be_visible()
         expect(page.get_by_role("combobox", name="Proveedor")).to_be_visible()
         page.get_by_role("button", name="Iniciar simulación").click()
-        page.get_by_role("textbox", name="Preguntale al testigo").fill("¿Dónde ocurrió el incidente?")
+        page.get_by_role("button", name="Usar pregunta sugerida").click()
+        question = page.get_by_role("textbox", name="Preguntale al testigo")
+        expect(question).to_have_value(re.compile(r"Dónde ocurrió", re.IGNORECASE))
+        expect(page.get_by_text("Ubicación del incidente · Pendiente", exact=True)).to_be_visible()
+        question.fill("¿Dónde ocurrió el incidente?")
         page.get_by_role("button", name="Preguntar", exact=True).click()
         expect(page.get_by_text("Ubicación del incidente · frente a Los Tilos 142")).to_be_visible()
-        page.get_by_text("Copiloto", exact=True).click()
         page.get_by_role("button", name="Pedir ayuda al copiloto").click()
-        expect(page.get_by_text("suggest_question · hecho", exact=False)).to_be_visible()
+        expect(page.get_by_text("Preparó una sugerencia para continuar la entrevista.", exact=True)).to_be_visible()
+        page.get_by_text("Guía y reconexión", exact=True).click()
         page.get_by_role("button", name="Simular corte y reconexión").click()
         expect(page.get_by_text("volvió a comunicarse", exact=False)).to_be_visible()
         expect(page.get_by_text("reconnect", exact=False).first).to_be_visible()
@@ -155,7 +160,8 @@ def main():
         page.get_by_role("button", name="Cómo usar", exact=True).click()
         expect(page.get_by_role("heading", name="Cómo usar Emergency Call Harness")).to_be_visible()
         expect(page.get_by_role("heading", name="Reproducir y evaluar un escenario")).to_be_visible()
-        expect(page.locator(".st-key-usage_guide img")).to_have_count(8)
+        expect(page.get_by_role("heading", name="Demo paso a paso")).to_be_visible()
+        expect(page.locator(".st-key-usage_guide img")).to_have_count(11)
         assert not page.locator('[data-testid="stException"]').count()
         if args.voice:
             check_voice(browser, args.url)

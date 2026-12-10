@@ -67,8 +67,8 @@ def show_turns(state):
         st.text(turn["text"])
 
 
-def show_skill(sid, state):
-    if state["question"]:
+def show_skill(sid, state, *, show_question=True):
+    if show_question and state["question"]:
         st.caption("Sugerencia · " + state["question"])
     skill = api("GET", f"/sessions/{sid}/skill")
     if skill:
@@ -116,20 +116,81 @@ def triage_panel(sid, state):
                     st.rerun()
 
 
+COPILOT_MESSAGES = {
+    "load_skill": "Consultó el paso correspondiente de la guía.",
+    "geocode_card_location": "Consultó la dirección en Georef. Revisá los resultados en Despacho.",
+    "list_units": "Consultó qué unidades están libres.",
+    "propose_plan": "Preparó una propuesta. Podés revisarla y aprobarla en Despacho.",
+    "suggest_question": "Preparó una sugerencia para continuar la entrevista.",
+}
+
+COPILOT_RECOVERY = {
+    "service_unavailable": "Georef no respondió. Podés seguir con la entrevista o confirmar la dirección manualmente en Despacho.",
+    "location_unconfirmed": "Para proponer una unidad, primero confirmá la ubicación en Despacho.",
+    "unit_unavailable": "La unidad no está disponible. Revisá la flota en Despacho.",
+}
+
+
 def copilot_panel(sid, state):
-    with st.expander("Copiloto"):
-        st.caption("El copiloto puede cargar la guía, buscar la ubicación de la carta en Georef, consultar la flota "
-                   "y proponer una unidad. No confirma ubicaciones ni aprueba planes.")
-        if st.button("Pedir ayuda al copiloto", key=f"copilot-{sid}-{state['version']}"):
-            st.session_state.copilot_result = api("POST", f"/sessions/{sid}/copilot", json={"version": state["version"]})
+    with st.container(border=True, key=f"copilot-{sid}"):
+        st.subheader(":material/assistant: Copiloto")
+        st.write("Pedile ayuda para decidir qué preguntar, verificar la ubicación o preparar una propuesta de despacho.")
+        if st.button("Pedir ayuda al copiloto", type="primary", icon=":material/arrow_forward:",
+                     key=f"run-copilot-{sid}-{state['version']}"):
+            with st.spinner("El copiloto está revisando el incidente…"):
+                api("POST", f"/sessions/{sid}/copilot", json={"version": state["version"]})
             st.rerun()
-        last = next((i for i in range(len(state["trace"]) - 1, -1, -1) if state["trace"][i]["action"] == "copilot"), None)
-        if last is not None:
-            start = max((i for i in range(last) if state["trace"][i]["action"] == "copilot"), default=-1)
-            recent = [e for e in state["trace"][start + 1:last] if e["role"] == "copilot" and e["action"] != "copilot_step"]
-            labels = {"ok": "hecho", "rejected": "bloqueado por el harness", "error": "error"}
-            for event in recent:
-                st.text(f"{event['action']} · {labels.get(event['status'], event['status'])} · {event['detail']}")
+
+        rounds = [i for i, event in enumerate(state["trace"]) if event["action"] == "copilot"]
+        if not rounds:
+            st.caption("Vos confirmás la dirección y aprobás cualquier asignación.")
+            return
+        start = rounds[-2] + 1 if len(rounds) > 1 else 0
+        recent = [event for event in state["trace"][start:rounds[-1]]
+                  if event["role"] == "copilot" and event["action"] != "copilot_step"]
+        if not recent:
+            st.info("Esta revisión terminó sin acciones. Podés seguir entrevistando al testigo.")
+            return
+        st.markdown("**Última revisión**")
+        for event in recent:
+            if event["status"] == "ok":
+                message = COPILOT_MESSAGES.get(event["action"])
+                if message:
+                    st.write(message)
+                continue
+            reason = (event["detail"] or "").split(" ", 1)[0]
+            st.warning(COPILOT_RECOVERY.get(reason, "El copiloto no pudo completar una acción. "
+                                          "Podés continuar con el registro y revisar el detalle técnico."))
+        with st.expander("Ver detalle técnico del copiloto"):
+            st.json(recent, expanded=False)
+
+
+def ask_testigo(sid, state):
+    with st.container(border=True, key="question_composer"):
+        st.subheader("Tu próxima pregunta")
+        channel = st.radio("Entrada del operador", ["Texto", "Micrófono"], horizontal=True)
+        if channel == "Micrófono":
+            voice_turn(sid, state)
+        else:
+            draft_key = f"question-{sid}-{state['version']}"
+            suggestion = (state["question"] or "").strip()
+            if suggestion:
+                st.markdown("**Sugerencia**")
+                st.write(suggestion)
+                if suggestion.startswith("¿") or suggestion.endswith("?"):
+                    st.button("Usar pregunta sugerida", icon=":material/arrow_downward:",
+                              on_click=st.session_state.__setitem__, args=(draft_key, suggestion))
+            with st.form(f"ask-{sid}-{state['version']}", border=False):
+                question = st.text_input("Preguntale al testigo", key=draft_key, max_chars=1000,
+                                         placeholder="Escribí o editá tu pregunta")
+                submit = st.form_submit_button("Preguntar", type="primary")
+            if submit and question.strip():
+                api("POST", f"/sessions/{sid}/turns",
+                    json={"version": state["version"], "text": question.strip()})
+                st.rerun()
+        st.link_button("Abrir llamada por voz",
+                       f"{PUBLIC_API}/voice#ws={quote(st.session_state.workspace)}&sid={quote(sid)}",
+                       icon=":material/mic:")
 
 
 def play_local_voice(text, mic_enabled):
@@ -251,7 +312,9 @@ def navigation(page):
     .st-key-primary_nav button {justify-content: center; min-height: 2.65rem;}
     .st-key-primary_nav button[kind="primary"] {color: #087b70; background: rgba(13,148,136,.12); border-color: transparent;}
     .st-key-primary_nav button[kind="primary"]:hover {background: rgba(13,148,136,.20);}
-    .st-key-home_call button[kind="primary"], .st-key-simulation_setup button[kind="primary"] {
+    .st-key-home_call button[kind="primary"], .st-key-simulation_setup button[kind="primary"],
+    .st-key-question_composer button[kind="primaryFormSubmit"],
+    [class*="st-key-copilot-"] button[kind="primary"] {
         background: #08766c; border-color: #08766c; color: #fff;
     }
     .st-key-home_call button[kind="primary"]:hover, .st-key-simulation_setup button[kind="primary"]:hover {
@@ -353,7 +416,7 @@ def registry_access():
                     st.error("La clave debe tener entre 32 y 128 caracteres válidos.")
                 else:
                     st.session_state.workspace = recover.strip()
-                    for key in ("sid", "audio_id", "audio_file", "geo_result", "voice_draft", "copilot_result", "report"):
+                    for key in ("sid", "audio_id", "audio_file", "geo_result", "voice_draft", "report"):
                         st.session_state.pop(key, None)
                     st.rerun()
 
@@ -580,27 +643,19 @@ st.caption(f"Versión {state['version']} · {state['provider']} · {state['mode'
 left, right = st.columns([1.15, 1])
 with left:
     st.subheader("Conversación")
-    show_turns(state)
-    show_skill(sid, state)
-    copilot_panel(sid, state)
-    if st.button("Simular corte y reconexión"):
-        api("POST", f"/sessions/{sid}/reconnect", json={"version": state["version"]})
-        st.rerun()
-    st.link_button("Abrir llamada por voz", f"{PUBLIC_API}/voice#ws={quote(st.session_state.workspace)}&sid={quote(sid)}")
-    channel = st.radio("Entrada del operador", ["Texto", "Micrófono"], horizontal=True)
-    if channel == "Micrófono":
-        voice_turn(sid, state)
-    else:
-        with st.form("ask_"+sid+"_"+str(state["version"])):
-            question = st.text_input("Preguntale al testigo", max_chars=1000)
-            submit = st.form_submit_button("Preguntar")
-        if submit and question.strip():
-            api("POST", f"/sessions/{sid}/turns", json={"version": state["version"], "text": question})
-            st.rerun()
+    with st.container(height=260, autoscroll=True, key="call_transcript"):
+        show_turns(state)
+    ask_testigo(sid, state)
 with right:
     st.subheader("Carta de Llamada")
     show_card(state)
     edit_card(sid, state)
     triage_panel(sid, state)
+copilot_panel(sid, state)
+with st.expander("Guía y reconexión"):
+    show_skill(sid, state, show_question=False)
+    if st.button("Simular corte y reconexión"):
+        api("POST", f"/sessions/{sid}/reconnect", json={"version": state["version"]})
+        st.rerun()
 with st.expander("Inspeccionar traza de ejecución"):
     st.json(state["trace"])
