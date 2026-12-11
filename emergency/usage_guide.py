@@ -4,8 +4,7 @@ import streamlit as st
 
 
 ASSETS = Path(__file__).with_name("static") / "guide"
-PROJECT = ASSETS.parents[2]
-AUDIO_DIR = PROJECT / "Audios para la demo"
+AUDIO_DIR = ASSETS / "audio"
 AUDIO_SAMPLES = (
     ("Choque del video", "demo_castellano.wav"),
     ("Humo y corrección de una dirección", "humo_direccion_corregida.wav"),
@@ -55,7 +54,7 @@ DEMO = (
     ("audio-voz", "Audio y voz", (
         ("audio", "Revisá un audio grabado", """
 1. En **Inicio → Cargar audio**, subí un archivo autorizado de hasta dos minutos y 8 MiB. Para
-   reproducir el video, usá **demo_castellano.wav** si lo tenés en la carpeta de práctica.
+   reproducir el video, descargá **Choque del video** y subí el archivo **demo_castellano.wav**.
 2. Elegí **Castellano** en **Idioma sugerido**, dejá **Reglas locales** y pulsá
    **Transcribir e iniciar revisión**.
 3. En **Segmento de la grabación**, buscá el tramo «Vi un choque… Estoy en el kiosco…». En **Quién habla**,
@@ -154,13 +153,18 @@ EXAMPLES = (
 
 
 def audio_downloads():
-    samples = [(label, AUDIO_DIR / name) for label, name in AUDIO_SAMPLES if (AUDIO_DIR / name).is_file()]
-    if not samples:
-        return
     with st.expander("Descargar audios de práctica en castellano"):
-        st.caption("Son diálogos ficticios grabados con voces sintéticas.")
-        for label, path in samples:
-            st.download_button(label, path.read_bytes(), file_name=path.name, mime="audio/wav")
+        st.caption("Son diálogos ficticios con voces sintéticas.")
+        for label, name in AUDIO_SAMPLES:
+            st.download_button(label, (AUDIO_DIR / "castellano" / name).read_bytes(),
+                               file_name=name, mime="audio/wav", on_click="ignore")
+    with st.expander("Descargar muestras del corpus bilingüe"):
+        st.markdown("Llamadas escenificadas con testigo en castellano y operador en francés. "
+                    "Fuente y licencia Etalab 2.0. "
+                    "[Multilingual Emergency Calls](https://huggingface.co/datasets/SoumiaDermouche/multilingual-emergency-calls)")
+        for clip in sorted((AUDIO_DIR / "corpus-bilingue").glob("*.mp3")):
+            st.download_button(clip.name, clip.read_bytes(), file_name=clip.name,
+                               mime="audio/mpeg", on_click="ignore")
 
 
 def show_usage_guide():

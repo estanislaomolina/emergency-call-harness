@@ -1,6 +1,6 @@
 # Fuentes candidatas para el corpus de audio
 
-Revisión documental: 2026-12-04. La ficha de origen acompaña a cada muestra. El repo conserva referencias, anotaciones permitidas y resultados reproducibles. Las grabaciones originales quedan fuera del control de versiones.
+Revisión documental: 2026-12-04. La ficha de origen acompaña a cada muestra. El repo conserva referencias, anotaciones permitidas y resultados reproducibles. La entrega incluye cinco MP3 escenificados del corpus y cuatro WAV sintéticos en castellano. [Archivos distribuidos y licencia](../emergency/static/guide/audio/README.md)
 
 | Fuente | Qué podemos afirmar | Uso previsto |
 |---|---|---|

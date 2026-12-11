@@ -1,6 +1,6 @@
-# Informe de resultados
+# Evaluación técnica
 
-Corte: 2026-12-05. Este informe reúne sólo resultados de corridas ejecutadas. Cada número indica su origen: **reglas** (extractor y testigo deterministas), **modelo** (con el nombre del modelo), **fallo inyectado** (acciones fabricadas para probar el harness) o **medición** (tiempos de una ejecución real). Las secciones marcadas como pendientes requieren la corrida con el modelo de la GPU del laboratorio ([lab-gpu.md](lab-gpu.md)).
+Corte: 2026-12-05. Esta referencia técnica reúne sólo resultados de corridas ejecutadas. Cada número indica su origen: **reglas** (extractor y testigo deterministas), **modelo** (con el nombre del modelo), **fallo inyectado** (acciones fabricadas para probar el harness) o **medición** (tiempos de una ejecución real). Las secciones marcadas como pendientes requieren la corrida con el modelo de la GPU del laboratorio ([lab-gpu.md](lab-gpu.md)).
 
 ## 1. Qué hace el harness
 

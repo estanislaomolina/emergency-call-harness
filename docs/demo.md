@@ -6,7 +6,7 @@ Duración estimada: 12 minutos. Todo ocurre sobre casos ficticios o escenificado
 
 1. Levantar Docker con STT: `ECH_STT_MODEL_FILE=<ruta>/ggml-medium.bin ECH_STT_LIVE_MODEL_FILE=<ruta>/ggml-small.bin docker compose -f compose.yaml -f compose.stt.yaml up --build -d`.
 2. Para usar el modelo de la GPU del laboratorio, abrir el túnel y completar `.env` según [lab-gpu.md](lab-gpu.md), con `ECH_ALLOW_REMOTE=1`. Para el recorrido del video, usar reglas locales.
-3. Tener a mano `demo_castellano.wav` o una grabación de práctica autorizada en castellano.
+3. Descargar [demo_castellano.wav](../emergency/static/guide/audio/castellano/demo_castellano.wav) desde **Cómo usar** o tener a mano una grabación de práctica autorizada en castellano.
 4. Abrir el panel en una ventana limpia, para que el registro empiece vacío.
 
 ## 1. Un dato dudoso en una grabación (3 min)
@@ -55,7 +55,7 @@ La carta se vuelve a evaluar al cambiar el hablante o la transcripción de un fr
 
 ## Cierre
 
-Para cada momento, decir qué error apareció, qué frenó el harness y qué tuvo que decidir el operador. Mostrar en **Laboratorio** la comparación de configuraciones y, si están disponibles, las tablas del [informe](informe.md): qué errores previno el harness, cuáles persistieron y cuánto costó.
+Para cada momento, decir qué error apareció, qué frenó el harness y qué tuvo que decidir el operador. Mostrar en **Laboratorio** la comparación de configuraciones y, si están disponibles, las tablas del [evaluación técnica](evaluacion.md): qué errores previno el harness, cuáles persistieron y cuánto costó.
 
 ## Ensayo automático
 

@@ -7,3 +7,6 @@ __pycache__/
 var/
 *.sqlite*
 reports/local/
+/Audios para la demo/
+.DS_Store
+Thumbs.db
