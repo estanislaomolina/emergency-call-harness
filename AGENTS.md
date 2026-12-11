@@ -1,6 +1,6 @@
 # Reglas del proyecto
 
-- Desarrollar el simulador educativo según el alcance descrito en el README y registrar el estado de las decisiones en el ADR. Conservar el modo de texto durante la incorporación de audio. La cantidad de escenarios es ampliable.
+- Desarrollar el simulador educativo según el PRD y registrar el estado de las decisiones en el ADR. Conservar el modo de texto durante la incorporación de audio. La cantidad de escenarios es ampliable.
 - Mantener el repositorio privado. Versionar únicamente código propio o dependencias con licencia apropiada. Excluir credenciales, bases locales, sesiones, grabaciones privadas, datos personales y materiales de terceros de origen privado.
 - El llamante sólo recibe su ficha. El extractor y el verificador reciben el diálogo ya ocurrido. Las expectativas anotadas pertenecen exclusivamente al evaluador.
 - Mantener las escrituras de los agentes detrás de herramientas tipadas y del control de versiones. Sólo el operador puede confirmar o corregir un campo. Cada cambio conserva su evidencia o su autoría humana.

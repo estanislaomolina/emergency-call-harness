@@ -71,6 +71,6 @@ python -m emergency.skills_eval --output reports/local/skills.json
 python -m emergency.triage_eval --output reports/local/triage.json
 ```
 
-- [Propuesta del proyecto](Propuesta%20-%20Emergency%20Call%20Harness.pdf).
+- [Propuesta del proyecto](Propuesta%20-%20Emergency%20Call%20Harness.pdf) y [alcance funcional (PRD)](docs/PRD.md).
 - [Resultados y corridas reproducibles](reports/README.md).
 - [Fuentes y anotaciones de audio](docs/data-sources.md).
