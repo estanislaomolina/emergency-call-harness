@@ -15,6 +15,12 @@ La corrida con reglas locales obtuvo 192/205 coincidencias en las tres configura
 - [Corrida comparativa con modelo local](modelo-local.json)
 - [Corrida con reglas locales](offline.json)
 
+## Verificaciones del simulador
+
+- **Despacho.** Los nueve casos con reglas cubrieron ubicación ambigua, mapa caído, aprobación, revisión vencida, concurrencia, escasez y rechazos de operaciones fuera de permiso, unidades no disponibles y nodos fuera de contexto.
+- **START.** Las seis llamadas de prueba coincidieron con la recomendación esperada y los seis fallos inyectados se rechazaron. Si el testigo se corrige tras una elección humana, la categoría elegida se conserva y se marca para revisión.
+- **Audio.** El piloto de whisper.cpp midió el error de transcripción y los tiempos de tres modelos sobre 17 llamadas escenificadas bilingües. [Resultados de transcripción](stt-piloto.md)
+- **Voz.** Se verificó el corte de voz con micrófono simulado. Una muestra en Apple M4 con Whisper small y testigo por reglas tardó 1,47 s desde el fin del habla hasta la primera oración audible. En otra serie automatizada con Qwen2.5-3B se detectaron 4 de 6 preguntas. Son mediciones de un solo equipo.
 
 ## Reproducir la corrida de modelo
 

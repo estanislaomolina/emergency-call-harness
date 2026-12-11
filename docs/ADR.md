@@ -78,7 +78,7 @@ Cada respuesta del testigo se registra como una observación tipada con turno y 
 
 **Estado:** implementada para la evaluación local del copiloto.
 
-Ejecutar el piloto de copiloto con Codex CLI en modo no interactivo, autenticado por una integrante con su cuenta de ChatGPT. La opción permite hacer las primeras corridas sin reservar la GPU del laboratorio. Las reglas locales siguen disponibles como línea de base. La API compatible con chat completions, incluido Qwen, sigue siendo una opción para corridas que requieran sostener más volumen o controlar el modelo. [Modo no interactivo y autenticación](https://learn.chatgpt.com/docs/non-interactive-mode)
+Ejecutar el piloto de copiloto con Codex CLI en modo no interactivo, autenticado por una integrante con su cuenta de ChatGPT. El piloto se ejecuta desde una computadora local con una sesión autenticada de Codex. Las reglas locales siguen disponibles como línea de base. La API compatible con chat completions, incluido Qwen, sigue siendo una opción para corridas que requieran sostener más volumen o controlar el modelo. [Modo no interactivo y autenticación](https://learn.chatgpt.com/docs/non-interactive-mode)
 
 ### Medición inicial
 

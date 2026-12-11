@@ -31,7 +31,7 @@ python -m streamlit run dashboard.py --server.address=127.0.0.1 --server.port=85
 
 ## Demo de entrega
 
-En **Cómo usar** está la guía ilustrada con preguntas para cada escenario y el video de 2 min 12 s. El video cubre llamada por texto, despacho, corrección de audio, micrófono, START, historial y laboratorio. [Grabación de pantalla](emergency/static/guide/recorrido.mp4) · [Guion de la demo](docs/demo.md)
+En **Cómo usar** está la guía ilustrada con preguntas para cada escenario y el video de 2 min 12 s. El video cubre llamada por texto, despacho, corrección de audio, micrófono, START, historial y laboratorio. [Grabación de pantalla](emergency/static/guide/recorrido.mp4)
 
 1. Iniciá **Dos ubicaciones en una llamada** y usá la pregunta sugerida. La carta distingue dónde está el testigo de dónde ocurrió el choque y muestra la cita correspondiente.
 2. En **Despacho**, confirmá la dirección y pedí una propuesta al copiloto. La unidad pasa a **Asignada** cuando el operador aprueba el plan.
@@ -57,7 +57,7 @@ Sin Docker, definí `ECH_FFMPEG`, `ECH_WHISPER_CLI` y `ECH_WHISPER_MODEL` en la 
 
 El extractor propone campos con citas. El harness revisa permisos, versión y evidencia antes de escribir, y conserva las correcciones del operador. Si cambia un segmento de audio, reevalúa los datos que dependían de él. El copiloto usa herramientas tipadas y una flota ficticia. Georef consulta únicamente direcciones públicas de prueba. La recomendación START se recalcula si cambia el relato del testigo y el operador decide qué categoría registrar. El proyecto está destinado a simulaciones educativas.
 
-El modo con modelo admite una API compatible con Chat Completions. Configurá `ECH_ALLOW_REMOTE=1`, `ECH_API_URL`, `ECH_MODEL` y `ECH_API_KEY` en el backend, y habilitá `ECH_ALLOW_REMOTE=1` en el panel. Usalo sólo con datos de prueba que puedas compartir con el proveedor. [Decisiones de arquitectura](docs/ADR.md) · [Configuración del laboratorio](docs/lab-gpu.md)
+El modo con modelo admite una API compatible con Chat Completions. Configurá `ECH_ALLOW_REMOTE=1`, `ECH_API_URL`, `ECH_MODEL` y `ECH_API_KEY` en el backend, y habilitá `ECH_ALLOW_REMOTE=1` en el panel. Usalo sólo con datos de prueba que puedas compartir con el proveedor. [Decisiones de arquitectura](docs/ADR.md)
 
 ## Verificación y documentación
 
@@ -71,6 +71,6 @@ python -m emergency.skills_eval --output reports/local/skills.json
 python -m emergency.triage_eval --output reports/local/triage.json
 ```
 
-- [Propuesta del proyecto](Propuesta%20-%20Emergency%20Call%20Harness.pdf) y [alcance funcional](docs/PRD.md).
-- [Evaluación técnica](docs/evaluacion.md) y [corridas reproducibles](reports/README.md).
+- [Propuesta del proyecto](Propuesta%20-%20Emergency%20Call%20Harness.pdf).
+- [Resultados y corridas reproducibles](reports/README.md).
 - [Fuentes y anotaciones de audio](docs/data-sources.md).
