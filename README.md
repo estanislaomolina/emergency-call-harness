@@ -2,6 +2,10 @@
 
 Simulador educativo de recepción de llamadas de emergencia. Permite entrevistar a un testigo ficticio, revisar la evidencia de cada dato, corregir una transcripción y practicar el despacho con una flota simulada. El operador conserva la decisión sobre qué datos confirmar y qué unidad asignar.
 
+[Video de la demo](emergency/static/guide/recorrido.mp4)
+
+<img src="emergency/static/guide/inicio.webp" alt="Pantalla de inicio de Emergency Call Harness con las opciones de simulación, audio, incidentes, despacho y laboratorio" width="720">
+
 ## Inicio rápido
 
 Desde la raíz del repositorio, con Docker y Docker Compose instalados:
@@ -31,7 +35,7 @@ python -m streamlit run dashboard.py --server.address=127.0.0.1 --server.port=85
 
 ## Demo de entrega
 
-En **Cómo usar** está la guía ilustrada con preguntas para cada escenario y el video de 2 min 12 s. El video cubre llamada por texto, despacho, corrección de audio, micrófono, START, historial y laboratorio. [Grabación de pantalla](emergency/static/guide/recorrido.mp4)
+En **Cómo usar** está la guía ilustrada con preguntas para cada escenario y el video de 2 min 12 s. El video cubre llamada por texto, despacho, corrección de audio, micrófono, START, historial y laboratorio.
 
 1. Iniciá **Dos ubicaciones en una llamada** y usá la pregunta sugerida. La carta distingue dónde está el testigo de dónde ocurrió el choque y muestra la cita correspondiente.
 2. En **Despacho**, confirmá la dirección y pedí una propuesta al copiloto. La unidad pasa a **Asignada** cuando el operador aprueba el plan.
@@ -71,6 +75,6 @@ python -m emergency.skills_eval --output reports/local/skills.json
 python -m emergency.triage_eval --output reports/local/triage.json
 ```
 
-- [Propuesta del proyecto](Propuesta%20-%20Emergency%20Call%20Harness.pdf) y [alcance funcional (PRD)](docs/PRD.md).
+- [Propuesta del proyecto](docs/Propuesta%20-%20Emergency%20Call%20Harness.pdf) y [alcance funcional (PRD)](docs/PRD.md).
 - [Resultados y corridas reproducibles](reports/README.md).
 - [Fuentes y anotaciones de audio](docs/data-sources.md).
